@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { load } from '@tauri-apps/plugin-store'
 
 export const DEFAULT_PAGE_SIZES = { groups: 16, icons: 36 }
 export const GROUP_PAGE_SIZE_OPTIONS = [8, 16, 24, 32]
@@ -6,44 +7,98 @@ export const ICON_PAGE_SIZE_OPTIONS = [24, 36, 48, 72]
 
 export type PageSizes = typeof DEFAULT_PAGE_SIZES
 
-const STORAGE_KEY = 'svghub.page-sizes'
+const STORE_KEY = 'pageSizes'
 const CHANGE_EVENT = 'svghub:page-sizes-changed'
 
 function isOption(value: unknown, options: number[]): value is number {
   return typeof value === 'number' && options.includes(value)
 }
 
-function readPageSizes(): PageSizes {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return DEFAULT_PAGE_SIZES
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return DEFAULT_PAGE_SIZES
-
-    const values = parsed as Record<string, unknown>
-    return {
-      groups: isOption(values.groups, GROUP_PAGE_SIZE_OPTIONS)
-        ? values.groups
-        : DEFAULT_PAGE_SIZES.groups,
-      icons: isOption(values.icons, ICON_PAGE_SIZE_OPTIONS)
-        ? values.icons
-        : DEFAULT_PAGE_SIZES.icons,
-    }
-  } catch {
-    return DEFAULT_PAGE_SIZES
+function normalizePageSizes(parsed: unknown): PageSizes {
+  if (!parsed || typeof parsed !== 'object') return DEFAULT_PAGE_SIZES
+  const values = parsed as Record<string, unknown>
+  return {
+    groups: isOption(values.groups, GROUP_PAGE_SIZE_OPTIONS)
+      ? values.groups
+      : DEFAULT_PAGE_SIZES.groups,
+    icons: isOption(values.icons, ICON_PAGE_SIZE_OPTIONS) ? values.icons : DEFAULT_PAGE_SIZES.icons,
   }
 }
 
-let pageSizes = readPageSizes()
+let pageSizes = DEFAULT_PAGE_SIZES
+let storePromise: ReturnType<typeof load> | undefined
+let initialization: Promise<void> | undefined
+let writes: Promise<void> = Promise.resolve()
+
+function getSettingsStore() {
+  return (storePromise ??= load('settings.json', { autoSave: false }).catch(error => {
+    storePromise = undefined
+    throw error
+  }))
+}
+
+async function loadSettings(): Promise<void> {
+  const store = await getSettingsStore()
+  const saved = await store.get<unknown>(STORE_KEY)
+  const initial = normalizePageSizes(saved)
+  if (saved === undefined) {
+    await store.set(STORE_KEY, initial)
+    try {
+      await store.save()
+    } catch (error) {
+      await store.delete(STORE_KEY)
+      throw error
+    }
+  }
+  pageSizes = initial
+  window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
+export function initializeSettings(): Promise<void> {
+  return (initialization ??= loadSettings().catch(error => {
+    initialization = undefined
+    throw error
+  }))
+}
+
+export function saveAutostart(enabled: boolean): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>('autostart')
+    await store.set('autostart', enabled)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete('autostart')
+      else await store.set('autostart', previous)
+      throw error
+    }
+  })
+}
+
+function enqueueWrite(write: () => Promise<void>): Promise<void> {
+  const result = writes.then(write)
+  writes = result.catch(() => {})
+  return result
+}
 
 export function getPageSizes(): PageSizes {
   return pageSizes
 }
 
-export function setPageSizes(next: PageSizes): void {
-  pageSizes = next
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-  window.dispatchEvent(new Event(CHANGE_EVENT))
+export function setPageSizes(next: PageSizes): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    await store.set(STORE_KEY, next)
+    try {
+      await store.save()
+    } catch (error) {
+      await store.set(STORE_KEY, pageSizes)
+      throw error
+    }
+    pageSizes = next
+    window.dispatchEvent(new Event(CHANGE_EVENT))
+  })
 }
 
 function subscribe(callback: () => void): () => void {

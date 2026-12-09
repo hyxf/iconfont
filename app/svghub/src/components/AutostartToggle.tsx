@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
+import { saveAutostart } from '../utils/pageSizes'
 
 export default function AutostartToggle({ showText = true }: { showText?: boolean }) {
   const [enabled, setEnabled] = useState(false)
@@ -9,8 +10,9 @@ export default function AutostartToggle({ showText = true }: { showText?: boolea
   useEffect(() => {
     let active = true
     void isEnabled()
-      .then(value => {
+      .then(async value => {
         if (active) setEnabled(value)
+        await saveAutostart(value)
       })
       .catch(() => {
         if (active) setError('无法读取开机启动状态')
@@ -29,7 +31,9 @@ export default function AutostartToggle({ showText = true }: { showText?: boolea
     try {
       if (enabled) await disable()
       else await enable()
-      setEnabled(await isEnabled())
+      const actual = await isEnabled()
+      setEnabled(actual)
+      await saveAutostart(actual)
     } catch {
       setError('无法修改开机启动状态')
     } finally {
@@ -38,10 +42,7 @@ export default function AutostartToggle({ showText = true }: { showText?: boolea
   }
 
   return (
-    <label
-      className="flex items-center gap-2 text-xs text-ink-muted"
-      title={error || undefined}
-    >
+    <label className="flex items-center gap-2 text-xs text-ink-muted" title={error || undefined}>
       <input
         type="checkbox"
         checked={enabled}

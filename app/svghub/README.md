@@ -23,6 +23,7 @@ Import replaces `icon.db` and `svg/`, as it does for the Server. Relaunch the de
 
 ## Desktop operations
 
+- Application settings are stored by Tauri Store in `settings.json` under the app data directory (on macOS, `~/Library/Application Support/com.seven.svghub/`). Autostart is controlled by the operating system; its current state is synchronized to the store at startup and when the setting is opened or changed.
 - Search, paging, collection detail and favorites use `@tauri-apps/plugin-sql` with `~/.svghub/icon.db`.
 - SVG previews and source files are read from the data root through `@tauri-apps/plugin-fs`.
 - SVG and PNG exports use a native save dialog; code copying uses the native clipboard plugin.

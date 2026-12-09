@@ -6,6 +6,8 @@ import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
 import { useEffect, useState } from 'react'
 import { getDatabase } from './api'
+import { isEnabled } from '@tauri-apps/plugin-autostart'
+import { initializeSettings, saveAutostart } from './utils/pageSizes'
 
 export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -14,7 +16,15 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    void getDatabase().then(
+    const settings = initializeSettings().then(async () => {
+      // A system permission failure should not prevent the icon library from opening.
+      try {
+        await saveAutostart(await isEnabled())
+      } catch {
+        // The settings screen reports an error and retries when it is opened.
+      }
+    })
+    void Promise.all([settings, getDatabase()]).then(
       () => active && setStatus('ready'),
       reason => {
         if (!active) return
@@ -33,7 +43,7 @@ export default function App() {
   if (status === 'error') {
     return (
       <main className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="text-xl font-medium">无法打开本地图标库</h1>
+        <h1 className="text-xl font-medium">无法加载本地图标库或设置</h1>
         <p role="alert" className="max-w-xl text-sm text-ink-muted">
           {error}
         </p>

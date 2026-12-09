@@ -1,5 +1,6 @@
 import AutostartToggle from '../components/AutostartToggle'
 import { useSearchParams } from 'react-router'
+import { useState } from 'react'
 import {
   GROUP_PAGE_SIZE_OPTIONS,
   ICON_PAGE_SIZE_OPTIONS,
@@ -10,16 +11,26 @@ import {
 export default function SettingsView() {
   const pageSizes = usePageSizes()
   const [, setSearchParams] = useSearchParams()
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  function updatePageSize(key: 'groups' | 'icons', value: number) {
-    setPageSizes({ ...pageSizes, [key]: value })
-    setSearchParams(
-      previous => {
-        previous.set('p', '1')
-        return previous
-      },
-      { replace: true },
-    )
+  async function updatePageSize(key: 'groups' | 'icons', value: number) {
+    setSaving(true)
+    setError('')
+    try {
+      await setPageSizes({ ...pageSizes, [key]: value })
+      setSearchParams(
+        previous => {
+          previous.set('p', '1')
+          return previous
+        },
+        { replace: true }
+      )
+    } catch {
+      setError('保存分页设置失败，请重试')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -41,7 +52,8 @@ export default function SettingsView() {
             </div>
             <select
               value={pageSizes.groups}
-              onChange={event => updatePageSize('groups', Number(event.target.value))}
+              onChange={event => void updatePageSize('groups', Number(event.target.value))}
+              disabled={saving}
               aria-label="分组分页大小"
               className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
             >
@@ -59,7 +71,8 @@ export default function SettingsView() {
             </div>
             <select
               value={pageSizes.icons}
-              onChange={event => updatePageSize('icons', Number(event.target.value))}
+              onChange={event => void updatePageSize('icons', Number(event.target.value))}
+              disabled={saving}
               aria-label="图标分页大小"
               className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
             >
@@ -71,6 +84,11 @@ export default function SettingsView() {
             </select>
           </div>
         </div>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-600">
+            {error}
+          </p>
+        )}
       </div>
     </section>
   )
