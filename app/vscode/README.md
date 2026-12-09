@@ -32,6 +32,12 @@ Tabler Icons 和 Phosphor Icons 也以内置来源提供相同的离线搜索、
 
 SVG Hub 和 Lucide 共用视图与控制器。新增来源时，在 `src/adapters/sources/` 实现 `src/core/types.ts` 中的 `IconSource`；需要图集功能时同时实现 `CollectionSource`。在 `src/adapters/sources/registry.ts` 注册视图、资源目录和来源工厂，并在 `package.json` 中声明 VS Code 视图及标题栏命令。内置资源还需加入构建与 VSIX 打包脚本。来源负责验证图标 ID 和文件路径，控制器负责 Webview URI 与资源访问范围。
 
+## 插件更新
+
+扩展启动后会自动检查更新，也可从命令面板运行 `SVG Hub: Check for Updates`。更新来自本仓库的 GitHub Release，下载后会验证 SHA-256，再交给 VS Code 安装。设置 `svghub.update.enabled` 或 `svghub.update.autoCheck` 为 `false` 可关闭启动检查；手动检查仍可使用。
+
 ## GitHub Release
 
-提交所有更改后，在仓库根目录运行 `pnpm vscode:release`。脚本将扩展版本的补丁号加一（例如从 `1.0.1` 更新到 `1.0.2`），创建版本提交和对应标签，并将当前分支与标签一起推送到 `origin`。工作流会测试、打包并创建 GitHub Release，上传带版本号的附件（例如 `svghub-1.0.2.vsix`）。如果推送失败，排除原因后可运行 `pnpm vscode:release --retry` 重试当前版本；不要再次运行不带参数的命令，否则会递增版本。重新运行工作流会替换已有 Release 中的同名 VSIX 附件。
+提交所有更改后，在仓库根目录运行 `pnpm vscode:release`。脚本将扩展版本的补丁号加一（例如从 `1.0.1` 更新到 `1.0.2`），创建版本提交和 `v<版本>` 标签，并将当前分支与标签一起推送到 `origin`。工作流会测试、打包并创建 GitHub Release，上传带版本号的附件（例如 `svghub-1.0.2.vsix`）。如果推送失败，排除原因后可运行 `pnpm vscode:release --retry` 重试当前版本；不要再次运行不带参数的命令，否则会递增版本。重新运行工作流时会核对已有 VSIX；若重新构建的内容不同，工作流会停止并保留原附件，避免破坏已部署的校验和。
+
+首次发布前，需在仓库 Settings → Pages 中将 Source 设置为 GitHub Actions，并允许 `github-pages` 环境从版本标签部署。工作流发布 VSIX 后部署更新清单至 `https://hyxf.github.io/iconfont/update/stable.json`；该部署会替换整个 Pages 站点，如已有站点，应先合并其内容。已有更新版本的 Release 时，旧版本工作流不会部署清单。发布工作流会排队运行（最多 100 个等待任务）。旧版插件需要手动安装首次带更新功能的 VSIX，之后才能使用插件内升级。

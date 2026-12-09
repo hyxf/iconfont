@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+import { activateUpdateFeature } from '@hyxf/vs-update'
 import crypto from 'node:crypto'
 import { FilterQueue } from '../core/filterQueue.js'
 import type { FilterAction, ViewRequest, ViewResponse } from '../core/models.js'
@@ -17,6 +18,15 @@ const styleCommands = Object.entries(styleDefinitions).flatMap(([sourceId, defin
 ])
 
 export function activate(context: vscode.ExtensionContext) {
+  activateUpdateFeature(context, {
+    metadataUrl: 'https://hyxf.github.io/iconfont/update/stable.json',
+    repository: 'hyxf/iconfont',
+    assetName: 'svghub',
+    displayName: 'SVG Hub',
+    command: 'svghub.checkForUpdates',
+    configurationSection: 'svghub.update',
+    statePrefix: 'svghub.update',
+  })
   const providers = new Map(sources.map(source => [source.viewId, new IconsView(context, source)]))
   const provider = providers.get('svghub.icons')!
   const search = new GlobalSearch(

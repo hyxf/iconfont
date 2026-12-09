@@ -128,6 +128,10 @@
         "command": "svghub.globalSearch",
         "title": "SVG Hub: Search all sources",
         "icon": "$(search)"
+      },
+      {
+        "command": "svghub.checkForUpdates",
+        "title": "SVG Hub: Check for Updates"
       }
     ],
     "menus": {
@@ -235,6 +239,16 @@
           "type": "boolean",
           "default": true,
           "description": "Show the Phosphor Icons view in the sidebar."
+        },
+        "svghub.update.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic update checks."
+        },
+        "svghub.update.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for updates after startup."
         }
       }
     },
@@ -263,8 +277,12 @@
   },
   "type": "module",
   "dependencies": {
-    "lucide-static": "^1.88.0",
+    "@hyxf/vs-update": "^0.0.3",
+    "@phosphor-icons/core": "^2.1.1",
     "@tabler/icons": "^3.44.0",
-    "@phosphor-icons/core": "^2.1.1"
-  }
+    "lucide-static": "^1.88.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
 }

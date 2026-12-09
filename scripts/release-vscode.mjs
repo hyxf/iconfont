@@ -30,7 +30,7 @@ try {
 
   const version =
     args[0] === '--retry' ? currentVersion : `${match[1]}.${match[2]}.${Number(match[3]) + 1}`
-  const tag = `vscode-v${version}`
+  const tag = `v${version}`
   if (args[0] === '--retry') {
     if (git('rev-parse', `refs/tags/${tag}^{commit}`) !== git('rev-parse', 'HEAD')) {
       throw new Error(`标签 ${tag} 不指向当前提交，无法重试。`)

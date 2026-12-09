@@ -52,8 +52,9 @@ test('rejects stale data requests after switching directories and switching back
         onConfiguration = callback
         return disposable()
       },
-      getConfiguration: () => ({
-        get: (key, fallback) => (key === 'dataDirectory' ? directory : fallback),
+      getConfiguration: section => ({
+        get: (key, fallback) =>
+          section === 'svghub.update' ? false : key === 'dataDirectory' ? directory : fallback,
       }),
     },
     Uri: { file: value => value, joinPath: (...parts) => parts.join('/') },
@@ -68,6 +69,7 @@ test('rejects stale data requests after switching directories and switching back
     require: id => (id === 'vscode' ? vscode : require(id)),
     console,
     process,
+    URL,
     setTimeout,
     clearTimeout,
     writes,
@@ -193,7 +195,9 @@ test('reuses a preview with the latest image and copy source after refresh', asy
     commands: { registerCommand: disposable, executeCommand: async () => {} },
     workspace: {
       onDidChangeConfiguration: disposable,
-      getConfiguration: () => ({ get: (_key, fallback) => fallback }),
+      getConfiguration: section => ({
+        get: (_key, fallback) => (section === 'svghub.update' ? false : fallback),
+      }),
     },
     env: { clipboard: { writeText: async text => copied.push(text) } },
     Uri: { file: value => value, joinPath: (...parts) => parts.join('/') },
@@ -210,6 +214,7 @@ test('reuses a preview with the latest image and copy source after refresh', asy
         : id === 'node:fs/promises'
           ? { readFile: async file => file }
           : require(id),
+    URL,
     setTimeout,
     clearTimeout,
     icon: { name: 'old', showSvgPath: 'svg/old.svg', originSvgPath: 'svg/old-source.svg' },

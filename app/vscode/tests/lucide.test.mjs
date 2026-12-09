@@ -57,7 +57,9 @@ test(
         commands: { registerCommand: disposable, executeCommand: async () => {} },
         workspace: {
           onDidChangeConfiguration: disposable,
-          getConfiguration: () => ({ get: (_key, fallback) => fallback }),
+          getConfiguration: section => ({
+            get: (_key, fallback) => (section === 'svghub.update' ? false : fallback),
+          }),
         },
         env: { clipboard: { writeText: async value => copied.push(value) } },
       }
@@ -69,6 +71,7 @@ test(
         require: id => (id === 'vscode' ? vscode : require(id)),
         console,
         process,
+        URL,
         setTimeout,
         clearTimeout,
       })
@@ -135,14 +138,12 @@ test(
       pauseWrite = true
       onMessage({ type: 'favorite', kind: 'icon', id: 'house', favorite: false, session })
       await writeStarted
-      providers
-        .get('svghub.lucide')
-        .resolveWebviewView({
-          webview,
-          visible: true,
-          onDidChangeVisibility: disposable,
-          onDidDispose: disposable,
-        })
+      providers.get('svghub.lucide').resolveWebviewView({
+        webview,
+        visible: true,
+        onDidChangeVisibility: disposable,
+        onDidDispose: disposable,
+      })
       for (let i = 0; i < 100 && webview.html.includes(session); i++) await delay(10)
       const newSession = webview.html.match(/data-session="([^"]+)"/)[1]
       assert.notEqual(newSession, session)
