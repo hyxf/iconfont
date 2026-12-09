@@ -1,0 +1,76 @@
+import { HashRouter, Routes, Route, Navigate } from 'react-router'
+import MainLayout from './views/MainLayout'
+import GroupsView from './views/GroupsView'
+import FavoritesView from './views/FavoritesView'
+import GroupDetailView from './views/GroupDetailView'
+import SettingsView from './views/SettingsView'
+import { useEffect, useState } from 'react'
+import { getDatabase } from './api'
+
+export default function App() {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    void getDatabase().then(
+      () => active && setStatus('ready'),
+      reason => {
+        if (!active) return
+        setError(String(reason))
+        setStatus('error')
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [attempt])
+
+  if (status === 'loading') {
+    return <main className="flex h-full items-center justify-center">正在准备本地图标库…</main>
+  }
+  if (status === 'error') {
+    return (
+      <main className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+        <h1 className="text-xl font-medium">无法打开本地图标库</h1>
+        <p role="alert" className="max-w-xl text-sm text-ink-muted">
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setStatus('loading')
+            setAttempt(value => value + 1)
+          }}
+          className="rounded-lg bg-accent px-4 py-2 text-sm text-white"
+        >
+          重试
+        </button>
+      </main>
+    )
+  }
+
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          {/* 默认跳转到 /groups */}
+          <Route index element={<Navigate to="/groups" replace />} />
+
+          {/* 我的分组相关路径 */}
+          <Route path="groups" element={<GroupsView />} />
+          <Route path="groups/:groupId" element={<GroupDetailView />} />
+
+          {/* 收藏夹路径 - 独立区分 */}
+          <Route path="favorites" element={<FavoritesView />} />
+
+          <Route path="settings" element={<SettingsView />} />
+
+          {/* 兜底跳转 */}
+          <Route path="*" element={<Navigate to="/groups" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  )
+}

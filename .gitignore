@@ -1,0 +1,7 @@
+json
+*.zip
+*copy
+app/server/*.db
+node_modules
+dist
+node_modules

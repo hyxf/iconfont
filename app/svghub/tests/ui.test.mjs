@@ -1,0 +1,226 @@
+import assert from 'node:assert/strict'
+import { afterEach, test } from 'node:test'
+import { JSDOM } from 'jsdom'
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
+for (const key of [
+  'window',
+  'document',
+  'navigator',
+  'HTMLElement',
+  'SVGElement',
+  'Element',
+  'DOMParser',
+  'XMLSerializer',
+  'Node',
+  'MutationObserver',
+]) {
+  Object.defineProperty(globalThis, key, {
+    value: dom.window[key],
+    configurable: true,
+    writable: true,
+  })
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+const React = await import('react')
+globalThis.React = React
+const { render, renderHook, act, fireEvent, cleanup, waitFor } =
+  await import('@testing-library/react')
+const { MemoryRouter, Route, Routes } = await import('react-router')
+const { default: PageHeader } = await import('../src/components/PageHeader.tsx')
+const { listSvgColors, prepareSvg } = await import('../src/utils/svgExport.ts')
+const { SvgApi } = await import('../src/api/index.ts')
+const { useGroupsViewModel } = await import('../src/viewmodels/useGroupsViewModel.ts')
+const { useFavoritesViewModel } = await import('../src/viewmodels/useFavoritesViewModel.ts')
+const { useGroupDetailViewModel } = await import('../src/viewmodels/useGroupDetailViewModel.ts')
+
+afterEach(() => {
+  cleanup()
+  document.getElementById('search-slot')?.remove()
+})
+
+test('SVG preview removes global CSS, script and external references while preserving safe inline colors', () => {
+  const result = prepareSvg(
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>body{display:none!important}</style><script>alert(1)</script><animate attributeName="href" values="javascript:alert(1)"/><path style="fill: red; stroke: #123456; stroke-width: 2px; opacity: .5" onload="alert(1)" d="M0 0"/><image href="https://example.invalid/a.svg"/></svg>',
+    64,
+    {},
+    true
+  )
+  const svg = new DOMParser().parseFromString(result, 'image/svg+xml')
+  assert.equal(svg.querySelector('style,script,animate'), null)
+  const shape = svg.querySelector('path')
+  assert.equal(shape.getAttribute('fill'), 'red')
+  assert.ok(['#123456', 'rgb(18, 52, 86)'].includes(shape.getAttribute('stroke')))
+  assert.equal(shape.getAttribute('stroke-width'), '2px')
+  assert.equal(Number(shape.getAttribute('opacity')), 0.5)
+  assert.equal(shape.hasAttribute('onload'), false)
+  assert.equal(svg.querySelector('image')?.hasAttribute('href') ?? false, false)
+})
+
+test('preserves safe SVG class styles and local gradients without injecting CSS', () => {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg">
+    <style>@import url(https://example.invalid/evil.css); body { display: none }
+      .shape { fill: red; stroke: url(#gradient); stroke-width: 2px }
+      .shape.special { fill: #123456 }
+      .unsafe { fill: url(https://example.invalid/evil.svg) }
+    </style>
+    <defs><linearGradient id="gradient"><stop offset="0" stop-color="red"/></linearGradient></defs>
+    <path class="shape special" d="M0 0"/>
+    <path class="unsafe" style="fill:url('#gradient')" d="M1 1"/>
+  </svg>`
+  const colors = listSvgColors(source)
+  assert.ok(colors.includes('#123456'))
+  const preview = prepareSvg(source, 64, { '#123456': '#abcdef' }, true, '#123456')
+  const doc = new DOMParser().parseFromString(preview, 'image/svg+xml')
+  assert.equal(doc.querySelector('style'), null)
+  assert.equal(doc.querySelectorAll('path')[0].getAttribute('fill'), '#abcdef')
+  assert.equal(doc.querySelectorAll('path')[0].getAttribute('stroke'), 'url(#gradient)')
+  assert.equal(doc.querySelectorAll('path')[0].getAttribute('stroke-width'), '2px')
+  assert.equal(doc.querySelectorAll('path')[1].getAttribute('fill'), 'url(#gradient)')
+  assert.equal(preview.includes('example.invalid'), false)
+  const exported = new DOMParser().parseFromString(prepareSvg(source, 128), 'image/svg+xml')
+  assert.equal(exported.querySelectorAll('path')[0].getAttribute('fill'), '#123456')
+  assert.equal(exported.querySelectorAll('path')[1].getAttribute('fill'), 'url(#gradient)')
+})
+
+test('honors safe SVG stylesheet priority and retains gradient fallbacks', () => {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg">
+    <style>path { fill: green } .shape { fill: red !important } #other { fill: blue }</style>
+    <defs><linearGradient id="g"><stop offset="0" stop-color="red"/></linearGradient></defs>
+    <path class="shape" style="fill:blue" d="M0 0"/>
+    <path id="other" style="fill:url(#g) #fff !important" d="M1 1"/>
+  </svg>`
+  const svg = new DOMParser().parseFromString(prepareSvg(source, 64), 'image/svg+xml')
+  const shapes = svg.querySelectorAll('path')
+  assert.equal(shapes[0].getAttribute('fill'), 'red')
+  assert.equal(shapes[1].getAttribute('fill'), 'url(#g) #fff')
+})
+
+test('search input tracks navigation but preserves unsubmitted input across unrelated renders', () => {
+  const searchSlot = document.createElement('div')
+  searchSlot.id = 'search-slot'
+  document.body.append(searchSlot)
+  const props = { title: 'Icons', searchQuery: 'old', onSearch() {} }
+  const view = render(React.createElement(PageHeader, props))
+  const input = document.querySelector('[aria-label="搜索名称"]')
+  assert.ok(input)
+  fireEvent.change(input, { target: { value: 'draft' } })
+  view.rerender(React.createElement(PageHeader, { ...props, loading: true }))
+  assert.equal(input.value, 'draft')
+  view.rerender(React.createElement(PageHeader, { ...props, searchQuery: 'new' }))
+  assert.equal(input.value, 'new')
+  view.rerender(React.createElement(PageHeader, props))
+  assert.equal(input.value, 'old')
+})
+
+function deferred() {
+  let resolve
+  const promise = new Promise(done => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
+test('group detail ignores an older search response', async () => {
+  const original = SvgApi.getCollectionDetail
+  const requests = []
+  SvgApi.getCollectionDetail = (_id, _page, query) => {
+    const request = deferred()
+    requests.push({ query, request })
+    return request.promise
+  }
+  let current
+  function Probe() {
+    current = useGroupDetailViewModel()
+    return null
+  }
+  try {
+    const view = render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/groups/1'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/groups/:groupId',
+            element: React.createElement(Probe),
+          })
+        )
+      )
+    )
+    await waitFor(() => assert.equal(requests.length, 1))
+    act(() => current.actions.updateQuery('new'))
+    await waitFor(() => assert.equal(requests.length, 2))
+    await act(async () =>
+      requests[1].request.resolve({
+        id: 1,
+        sourceId: 1,
+        name: 'new',
+        isFavorite: 0,
+        icons: [],
+        iconsTotal: 0,
+      })
+    )
+    await act(async () =>
+      requests[0].request.resolve({
+        id: 1,
+        sourceId: 1,
+        name: 'old',
+        isFavorite: 0,
+        icons: [],
+        iconsTotal: 0,
+      })
+    )
+    assert.equal(current.state.group.name, 'new')
+    view.unmount()
+  } finally {
+    SvgApi.getCollectionDetail = original
+  }
+})
+
+for (const [name, hook] of [
+  ['groups', useGroupsViewModel],
+  ['favorites', useFavoritesViewModel],
+]) {
+  test(`${name} ignores out-of-order searches and uses API page sizes`, async () => {
+    const originalGroups = SvgApi.getCollections,
+      originalIcons = SvgApi.searchIcons
+    const requests = []
+    SvgApi.getCollections = query => {
+      const request = deferred()
+      requests.push({ query, request })
+      return request.promise
+    }
+    SvgApi.searchIcons = async () => ({ items: [], total: 36 })
+    try {
+      const wrapper = ({ children }) =>
+        React.createElement(MemoryRouter, { initialEntries: ['/groups'] }, children)
+      const view = renderHook(() => hook(), { wrapper })
+      await waitFor(() => assert.equal(requests.length, 1))
+      act(() => view.result.current.actions.updateQuery('new'))
+      await waitFor(() => assert.equal(requests.length, 2))
+      await act(async () =>
+        requests[1].request.resolve({
+          items: [{ id: 2, sourceId: 2, name: 'new', isFavorite: 0 }],
+          total: 16,
+        })
+      )
+      assert.equal(view.result.current.state.groupsData.items[0].name, 'new')
+      assert.equal(view.result.current.state.groupsData.totalPages, 1)
+      assert.equal(view.result.current.state.svgsData.totalPages, 1)
+      await act(async () =>
+        requests[0].request.resolve({
+          items: [{ id: 1, sourceId: 1, name: 'old', isFavorite: 0 }],
+          total: 100,
+        })
+      )
+      assert.equal(view.result.current.state.groupsData.items[0].name, 'new')
+      assert.equal(view.result.current.state.groupsData.totalPages, 1)
+      view.unmount()
+    } finally {
+      SvgApi.getCollections = originalGroups
+      SvgApi.searchIcons = originalIcons
+    }
+  })
+}

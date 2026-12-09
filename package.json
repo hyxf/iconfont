@@ -1,0 +1,57 @@
+{
+  "name": "svghub-workspace",
+  "version": "1.0.1",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "svghub-spider": "bin/spider.js"
+  },
+  "files": [
+    "bin/**",
+    "dist/**",
+    "README.md"
+  ],
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=20.19.0 <21 || >=22.12.0 <26"
+  },
+  "scripts": {
+    "svghub:dev": "pnpm --filter svghub tauri dev",
+    "svghub:app": "pnpm --filter svghub tauri build -- --target-dir ../../../dist",
+    "svghub:release": "node scripts/release-svghub.mjs",
+    "vscode:dev": "pnpm --filter svghub-vscode dev",
+    "vscode:vsix": "pnpm --filter svghub-vscode package:vsix",
+    "vscode:release": "node scripts/release-vscode.mjs",
+    "spider:run": "pnpm --filter svghub-spider spider",
+    "spider": "node bin/spider.js",
+    "build": "pnpm --recursive --sort run build && node scripts/build-release.mjs",
+    "clean": "node scripts/clean-dist.mjs",
+    "lint": "eslint eslint.config.ts && pnpm --recursive --parallel --if-present run lint",
+    "test": "pnpm build && pnpm --recursive --sort --if-present run test",
+    "format": "prettier --write \"app/**/*.{ts,tsx,css,html,json,yaml,yml}\" \"packages/**/*.{ts,tsx,css,html,json,yaml,yml}\" package.json pnpm-workspace.yaml .prettierrc.yaml eslint.config.ts",
+    "format:check": "prettier --check \"app/**/*.{ts,tsx,css,html,json,yaml,yml}\" \"packages/**/*.{ts,tsx,css,html,json,yaml,yml}\" package.json pnpm-workspace.yaml .prettierrc.yaml eslint.config.ts"
+  },
+  "dependencies": {
+    "axios": "^1.13.6",
+    "axios-cookiejar-support": "5.0.5",
+    "better-sqlite3": "12.8.0",
+    "commander": "14.0.3",
+    "drizzle-orm": "0.45.1",
+    "lossless-json": "^4.3.1",
+    "saxes": "^6.0.0",
+    "tough-cookie": "^5.1.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "^10.1.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.8.1",
+    "typescript-eslint": "^8.57.2"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "name": "svghub-vscode",
+  "displayName": "SVG Hub",
+  "description": "Browse and favorite your local SVG Hub icons.",
+  "version": "1.0.5",
+  "publisher": "svghub",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "svghub",
+          "title": "SVG Hub",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "svghub": [
+        {
+          "type": "webview",
+          "id": "svghub.icons",
+          "name": "SVG Hub",
+          "icon": "media/activity.svg"
+        },
+        {
+          "type": "webview",
+          "id": "svghub.lucide",
+          "name": "Lucide",
+          "icon": "media/activity.svg",
+          "when": "config.svghub.views.lucide.enabled"
+        },
+        {
+          "type": "webview",
+          "id": "svghub.tabler",
+          "name": "Tabler Icons",
+          "icon": "media/activity.svg",
+          "when": "config.svghub.views.tabler.enabled"
+        },
+        {
+          "type": "webview",
+          "id": "svghub.phosphor",
+          "name": "Phosphor Icons",
+          "icon": "media/activity.svg",
+          "when": "config.svghub.views.phosphor.enabled"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "svghub.modeIcons",
+        "title": "Icons",
+        "enablement": "svghub.mode != icons || svghub.inCollection"
+      },
+      {
+        "command": "svghub.modeCollections",
+        "title": "Collections",
+        "enablement": "svghub.mode != collections"
+      },
+      {
+        "command": "svghub.favoritesAll",
+        "title": "All"
+      },
+      {
+        "command": "svghub.favoritesOnly",
+        "title": "Favorites only"
+      },
+      {
+        "command": "svghub.toggleFavoritesFromAll",
+        "title": "Show favorites only",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "svghub.toggleFavoritesFromFavorites",
+        "title": "Show all",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "svghub.lucideToggleFavoritesFromAll",
+        "title": "Show favorites only",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "svghub.lucideToggleFavoritesFromFavorites",
+        "title": "Show all",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "svghub.tablerToggleFavoritesFromAll",
+        "title": "Show favorites only",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "svghub.tablerToggleFavoritesFromFavorites",
+        "title": "Show all",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "svghub.phosphorToggleFavoritesFromAll",
+        "title": "Show favorites only",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "svghub.phosphorToggleFavoritesFromFavorites",
+        "title": "Show all",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "svghub.refresh",
+        "title": "SVG Hub: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "svghub.settings",
+        "title": "SVG Hub: Settings",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "svghub.globalSearch",
+        "title": "SVG Hub: Search all sources",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "svghub.globalSearch",
+          "when": "view == svghub.icons",
+          "group": "navigation@0"
+        },
+        {
+          "command": "svghub.refresh",
+          "when": "view == svghub.icons",
+          "group": "navigation@1"
+        },
+        {
+          "command": "svghub.toggleFavoritesFromAll",
+          "when": "view == svghub.icons && !svghub.onlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.toggleFavoritesFromFavorites",
+          "when": "view == svghub.icons && svghub.onlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.lucideToggleFavoritesFromAll",
+          "when": "view == svghub.lucide && !svghub.lucideOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.lucideToggleFavoritesFromFavorites",
+          "when": "view == svghub.lucide && svghub.lucideOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.tablerToggleFavoritesFromAll",
+          "when": "view == svghub.tabler && !svghub.tablerOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.tablerToggleFavoritesFromFavorites",
+          "when": "view == svghub.tabler && svghub.tablerOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.phosphorToggleFavoritesFromAll",
+          "when": "view == svghub.phosphor && !svghub.phosphorOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.phosphorToggleFavoritesFromFavorites",
+          "when": "view == svghub.phosphor && svghub.phosphorOnlyFavorites",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svghub.settings",
+          "when": "view == svghub.icons",
+          "group": "navigation@3"
+        },
+        {
+          "submenu": "svghub.browse",
+          "when": "view == svghub.icons",
+          "group": "1_filter@1"
+        }
+      ],
+      "svghub.browse": [
+        {
+          "command": "svghub.modeIcons",
+          "group": "1@1"
+        },
+        {
+          "command": "svghub.modeCollections",
+          "group": "1@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SVG Hub",
+      "properties": {
+        "svghub.dataDirectory": {
+          "type": "string",
+          "default": "~/.svghub",
+          "scope": "machine",
+          "description": "Absolute path to the SVG Hub data directory; ~/ refers to your home directory."
+        },
+        "svghub.pageSize": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 10,
+          "maximum": 200,
+          "scope": "machine",
+          "description": "Number of items per page."
+        },
+        "svghub.views.lucide.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Lucide Icons view in the sidebar."
+        },
+        "svghub.views.tabler.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Tabler Icons view in the sidebar."
+        },
+        "svghub.views.phosphor.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Phosphor Icons view in the sidebar."
+        }
+      }
+    },
+    "submenus": [
+      {
+        "id": "svghub.browse",
+        "label": "Browse mode"
+      }
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm build && node scripts/dev.mjs",
+    "build": "pnpm typecheck && node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "vscode:prepublish": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "package:vsix": "node scripts/package-vsix.mjs",
+    "lint": "eslint \"src/**/*.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.12",
+    "@types/vscode": "^1.96.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "type": "module",
+  "dependencies": {
+    "lucide-static": "^1.88.0",
+    "@tabler/icons": "^3.44.0",
+    "@phosphor-icons/core": "^2.1.1"
+  }
+}

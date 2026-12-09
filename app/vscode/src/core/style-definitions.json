@@ -1,0 +1,71 @@
+{
+  "lucide": {
+    "styleKey": "lucide.style",
+    "styles": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "directory": "icons",
+        "commandSuffix": "Outline"
+      }
+    ]
+  },
+  "tabler": {
+    "styleKey": "tabler.style",
+    "styles": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "directory": "outline",
+        "commandSuffix": "Outline"
+      },
+      {
+        "id": "filled",
+        "label": "Filled",
+        "directory": "filled",
+        "commandSuffix": "Filled"
+      }
+    ]
+  },
+  "phosphor": {
+    "styleKey": "phosphor.style",
+    "styles": [
+      {
+        "id": "thin",
+        "label": "Thin",
+        "directory": "thin",
+        "commandSuffix": "Thin"
+      },
+      {
+        "id": "light",
+        "label": "Light",
+        "directory": "light",
+        "commandSuffix": "Light"
+      },
+      {
+        "id": "regular",
+        "label": "Regular",
+        "directory": "regular",
+        "commandSuffix": "Regular"
+      },
+      {
+        "id": "bold",
+        "label": "Bold",
+        "directory": "bold",
+        "commandSuffix": "Bold"
+      },
+      {
+        "id": "fill",
+        "label": "Fill",
+        "directory": "fill",
+        "commandSuffix": "Fill"
+      },
+      {
+        "id": "duotone",
+        "label": "Duotone",
+        "directory": "duotone",
+        "commandSuffix": "Duotone"
+      }
+    ]
+  }
+}

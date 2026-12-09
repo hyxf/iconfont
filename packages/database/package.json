@@ -1,0 +1,38 @@
+{
+  "name": "@svghub/database",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && mkdir -p dist/db/migrations && cp -R src/db/migrations/. dist/db/migrations/",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\" drizzle.config.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "db:generate": "pnpm build && drizzle-kit generate",
+    "db:migrate": "pnpm build && drizzle-kit migrate",
+    "db:push": "pnpm build && drizzle-kit push",
+    "db:pull": "pnpm build && drizzle-kit pull",
+    "db:studio": "pnpm build && drizzle-kit studio"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.8.0",
+    "drizzle-orm": "0.45.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^25.5.0",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.3"
+  }
+}
