@@ -3,7 +3,7 @@
   "displayName": "SVG Hub",
   "icon": "media/icon.png",
   "description": "Browse and favorite your local SVG Hub icons.",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "publisher": "svghub",
   "private": true,
   "license": "MIT",
