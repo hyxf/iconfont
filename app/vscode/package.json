@@ -2,7 +2,7 @@
   "name": "svghub-vscode",
   "displayName": "SVG Hub",
   "description": "Browse and favorite your local SVG Hub icons.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "publisher": "svghub",
   "private": true,
   "license": "MIT",
