@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router'
+import { useParams } from 'react-router'
 import { useAppStore } from '../stores/useAppStore'
 import { LogicProcessor } from '../utils/logicProcessor'
 import { SvgApi } from '../api'
@@ -10,7 +10,6 @@ import { usePageSizes } from '../utils/pageSizes'
 
 export const useGroupDetailViewModel = () => {
   const { groupId } = useParams()
-  const navigate = useNavigate()
   const { query, page, updateQuery, updatePage } = useBaseList()
   const pageSizes = usePageSizes()
   const { addToast } = useAppStore()
@@ -106,7 +105,6 @@ export const useGroupDetailViewModel = () => {
       copiedId,
     },
     actions: {
-      back: () => navigate(-1),
       updateQuery,
       updatePage,
       toggleSvgFav,
