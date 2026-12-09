@@ -19,6 +19,7 @@ try {
   for (const file of [
     ...runtimeFiles.map(file => `dist/${file}`),
     'media/activity.svg',
+    'media/icon.png',
     'media/view.css',
     'media/preview.css',
     'README.md',
