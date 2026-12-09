@@ -7,7 +7,7 @@ import SettingsView from './views/SettingsView'
 import { useEffect, useState } from 'react'
 import { getDatabase } from './api'
 import { isEnabled } from '@tauri-apps/plugin-autostart'
-import { initializeSettings, saveAutostart } from './utils/pageSizes'
+import { initializeSettings, saveAutostart, setDataDirectory } from './utils/pageSizes'
 
 export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -24,14 +24,16 @@ export default function App() {
         // The settings screen reports an error and retries when it is opened.
       }
     })
-    void Promise.all([settings, getDatabase()]).then(
-      () => active && setStatus('ready'),
-      reason => {
-        if (!active) return
-        setError(String(reason))
-        setStatus('error')
-      }
-    )
+    void settings
+      .then(() => getDatabase())
+      .then(
+        () => active && setStatus('ready'),
+        reason => {
+          if (!active) return
+          setError(String(reason))
+          setStatus('error')
+        }
+      )
     return () => {
       active = false
     }
@@ -56,6 +58,17 @@ export default function App() {
           className="rounded-lg bg-accent px-4 py-2 text-sm text-white"
         >
           重试
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            void setDataDirectory(null)
+              .then(() => window.location.reload())
+              .catch(reason => setError(String(reason)))
+          }
+          className="text-sm text-accent hover:underline"
+        >
+          恢复默认数据目录并重试
         </button>
       </main>
     )

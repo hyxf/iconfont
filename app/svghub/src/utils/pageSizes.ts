@@ -29,6 +29,7 @@ let pageSizes = DEFAULT_PAGE_SIZES
 let storePromise: ReturnType<typeof load> | undefined
 let initialization: Promise<void> | undefined
 let writes: Promise<void> = Promise.resolve()
+let dataDirectory: string | null = null
 
 function getSettingsStore() {
   return (storePromise ??= load('settings.json', { autoSave: false }).catch(error => {
@@ -40,6 +41,8 @@ function getSettingsStore() {
 async function loadSettings(): Promise<void> {
   const store = await getSettingsStore()
   const saved = await store.get<unknown>(STORE_KEY)
+  const savedDirectory = await store.get<unknown>('dataDirectory')
+  dataDirectory = typeof savedDirectory === 'string' && savedDirectory ? savedDirectory : null
   const initial = normalizePageSizes(saved)
   if (saved === undefined) {
     await store.set(STORE_KEY, initial)
@@ -52,6 +55,26 @@ async function loadSettings(): Promise<void> {
   }
   pageSizes = initial
   window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
+export function getConfiguredDataDirectory(): string | null {
+  return dataDirectory
+}
+
+export function setDataDirectory(directory: string | null): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>('dataDirectory')
+    await store.set('dataDirectory', directory)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete('dataDirectory')
+      else await store.set('dataDirectory', previous)
+      throw error
+    }
+    dataDirectory = directory
+  })
 }
 
 export function initializeSettings(): Promise<void> {

@@ -1,11 +1,17 @@
 import AutostartToggle from '../components/AutostartToggle'
 import { useSearchParams } from 'react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { open } from '@tauri-apps/plugin-dialog'
+import { invoke } from '@tauri-apps/api/core'
+import { homeDir, join } from '@tauri-apps/api/path'
+import { closeDatabase, getDataDirectory } from '../api'
 import {
   GROUP_PAGE_SIZE_OPTIONS,
   ICON_PAGE_SIZE_OPTIONS,
   setPageSizes,
   usePageSizes,
+  setDataDirectory,
+  getConfiguredDataDirectory,
 } from '../utils/pageSizes'
 
 export default function SettingsView() {
@@ -13,6 +19,64 @@ export default function SettingsView() {
   const [, setSearchParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [directoryBusy, setDirectoryBusy] = useState(false)
+  const [directory, setDirectory] = useState(() => getConfiguredDataDirectory())
+  const [paths, setPaths] = useState<{ active: string; default: string }>()
+
+  useEffect(() => {
+    let active = true
+    void Promise.all([getDataDirectory(), homeDir().then(home => join(home, '.svghub'))])
+      .then(([current, fallback]) => {
+        if (active) setPaths({ active: current, default: fallback })
+      })
+      .catch(reason => {
+        if (active) setError(`无法读取数据目录：${String(reason)}`)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const comparable = (path: string) => path.replace(/\\/g, '/').replace(/\/+$/, '')
+  const needsReload = paths && comparable(directory ?? paths.default) !== comparable(paths.active)
+
+  async function chooseDirectory() {
+    return (
+      (await open({
+        directory: true,
+        multiple: false,
+        defaultPath: await getDataDirectory(),
+      })) ?? undefined
+    )
+  }
+
+  async function updateDirectory(select: () => Promise<string | null | undefined>) {
+    setDirectoryBusy(true)
+    setError('')
+    try {
+      const selected = await select()
+      if (selected === undefined) return
+      if (selected) await invoke('validate_data_directory', { directory: selected })
+      await setDataDirectory(selected)
+      setDirectory(selected)
+    } catch (reason) {
+      setError(`保存数据目录失败：${String(reason)}`)
+    } finally {
+      setDirectoryBusy(false)
+    }
+  }
+
+  async function reloadApp() {
+    setDirectoryBusy(true)
+    setError('')
+    try {
+      await closeDatabase()
+      window.location.reload()
+    } catch (reason) {
+      setError(`无法重新加载应用：${String(reason)}`)
+      setDirectoryBusy(false)
+    }
+  }
 
   async function updatePageSize(key: 'groups' | 'icons', value: number) {
     setSaving(true)
@@ -38,6 +102,56 @@ export default function SettingsView() {
       <div className="w-full max-w-xl">
         <h1 className="mb-5 text-xl font-medium text-ink">设置</h1>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <div className="flex flex-col gap-3 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">数据目录</h2>
+              <p className="mt-1 text-xs text-ink-muted">数据库和 SVG 文件的存储位置</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div
+                className="min-w-0 flex-1 truncate rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink-secondary"
+                title={directory ?? paths?.default ?? '~/.svghub'}
+              >
+                {directory ?? '~/.svghub'}
+              </div>
+              <button
+                type="button"
+                disabled={directoryBusy}
+                onClick={() => void updateDirectory(chooseDirectory)}
+                className="shrink-0 rounded-lg border border-line px-3 py-2 text-sm text-ink-secondary hover:bg-canvas disabled:opacity-50"
+              >
+                更改
+              </button>
+              {directory && (
+                <button
+                  type="button"
+                  disabled={directoryBusy}
+                  onClick={() => void updateDirectory(async () => null)}
+                  className="shrink-0 text-sm text-ink-muted hover:text-accent disabled:opacity-50"
+                >
+                  重置
+                </button>
+              )}
+            </div>
+            {needsReload && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-accent-soft px-3 py-2"
+              >
+                <p className="text-xs text-ink-secondary">
+                  重新加载后使用新目录，现有数据不会自动移动。
+                </p>
+                <button
+                  type="button"
+                  disabled={directoryBusy}
+                  onClick={() => void reloadApp()}
+                  className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                >
+                  立即重新加载
+                </button>
+              </div>
+            )}
+          </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
             <div>
               <h2 className="text-sm font-medium text-ink">开机启动</h2>

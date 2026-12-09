@@ -22,8 +22,14 @@ window.__TAURI_INTERNALS__ = {
     throw new Error(`Unexpected command: ${command}`)
   },
 }
-const { initializeSettings, getPageSizes, setPageSizes, saveAutostart } =
-  await import('../src/utils/pageSizes.ts')
+const {
+  initializeSettings,
+  getPageSizes,
+  setPageSizes,
+  saveAutostart,
+  getConfiguredDataDirectory,
+  setDataDirectory,
+} = await import('../src/utils/pageSizes.ts')
 
 test('initializes defaults and serializes changes while recovering from save errors', async () => {
   failSave = true
@@ -34,6 +40,15 @@ test('initializes defaults and serializes changes while recovering from save err
   assert.deepEqual(disk.get('pageSizes'), { groups: 16, icons: 36 })
   await Promise.all([setPageSizes({ groups: 8, icons: 72 }), saveAutostart(true)])
   assert.deepEqual(disk.get('pageSizes'), { groups: 8, icons: 72 })
+  assert.equal(getConfiguredDataDirectory(), null)
+  await setDataDirectory('/tmp/icon library')
+  assert.equal(disk.get('dataDirectory'), '/tmp/icon library')
+  failSave = true
+  await assert.rejects(setDataDirectory('/tmp/other'), /disk error/)
+  assert.equal(getConfiguredDataDirectory(), '/tmp/icon library')
+  failSave = false
+  await setDataDirectory(null)
+  assert.equal(disk.get('dataDirectory'), null)
   assert.equal(disk.get('autostart'), true)
   failSave = true
   await assert.rejects(setPageSizes({ groups: 16, icons: 36 }), /disk error/)

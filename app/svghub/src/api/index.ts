@@ -1,12 +1,14 @@
 import Database from '@tauri-apps/plugin-sql'
 import { invoke } from '@tauri-apps/api/core'
 import type { RawDbCollection, RawDbIcon } from '../models/AppModel'
-import { getPageSizes } from '../utils/pageSizes'
+import { getPageSizes, getConfiguredDataDirectory } from '../utils/pageSizes'
 let databasePromise: Promise<Database> | undefined
 let dataDirectoryPromise: Promise<string> | undefined
 
 export function getDataDirectory(): Promise<string> {
-  dataDirectoryPromise ??= invoke<string>('data_directory').catch(error => {
+  dataDirectoryPromise ??= invoke<string>('data_directory', {
+    configured: getConfiguredDataDirectory(),
+  }).catch(error => {
     dataDirectoryPromise = undefined
     throw error
   })
@@ -15,12 +17,26 @@ export function getDataDirectory(): Promise<string> {
 
 export function getDatabase(): Promise<Database> {
   databasePromise ??= getDataDirectory()
-    .then(directory => Database.load(`sqlite:${directory}/icon.db`))
+    .then(directory =>
+      Database.load(
+        `sqlite:${directory
+          .replace(/\\/g, '/')
+          .split('/')
+          .map(part => encodeURIComponent(part).replace(/%3A/gi, ':'))
+          .join('/')}/icon.db`
+      )
+    )
     .catch(error => {
       databasePromise = undefined
       throw error
     })
   return databasePromise
+}
+
+export async function closeDatabase(): Promise<void> {
+  if (!databasePromise) return
+  const database = await databasePromise
+  await database.close()
 }
 
 function pageNumber(page?: number): number {

@@ -29,10 +29,53 @@ const { render, renderHook, act, fireEvent, cleanup, waitFor } =
 const { MemoryRouter, Route, Routes } = await import('react-router')
 const { default: PageHeader } = await import('../src/components/PageHeader.tsx')
 const { listSvgColors, prepareSvg } = await import('../src/utils/svgExport.ts')
-const { SvgApi } = await import('../src/api/index.ts')
+const { SvgApi, getDatabase } = await import('../src/api/index.ts')
 const { useGroupsViewModel } = await import('../src/viewmodels/useGroupsViewModel.ts')
 const { useFavoritesViewModel } = await import('../src/viewmodels/useFavoritesViewModel.ts')
 const { useGroupDetailViewModel } = await import('../src/viewmodels/useGroupDetailViewModel.ts')
+const { default: SettingsView } = await import('../src/views/SettingsView.tsx')
+
+test('directory changes show reload and report database close failures', async () => {
+  const values = new Map()
+  let selected = '/icons'
+  let closeCalls = 0
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'data_directory') return '/home/user/.svghub'
+      if (command === 'plugin:path|resolve_directory') return '/home/user'
+      if (command === 'plugin:path|join') return args.paths.join('/')
+      if (command === 'plugin:dialog|open') return selected
+      if (command === 'validate_data_directory') return
+      if (command === 'plugin:autostart|is_enabled') return false
+      if (command === 'plugin:store|load') return 1
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') return
+      if (command === 'plugin:sql|load') return args.db
+      if (command === 'plugin:sql|close') {
+        closeCalls++
+        throw new Error('database close failed')
+      }
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  await getDatabase()
+  const view = render(React.createElement(MemoryRouter, null, React.createElement(SettingsView)))
+  await act(async () => {})
+  assert.equal(view.queryByText('立即重新加载'), null)
+  await act(async () => fireEvent.click(view.getByText('更改')))
+  assert.ok(view.getByText('立即重新加载'))
+  selected = '/home/user/.svghub'
+  await act(async () => fireEvent.click(view.getByText('更改')))
+  assert.equal(view.queryByText('立即重新加载'), null)
+  selected = '/icons'
+  await act(async () => fireEvent.click(view.getByText('更改')))
+  assert.ok(view.getByText('立即重新加载'))
+  await act(async () => fireEvent.click(view.getByText('立即重新加载')))
+  assert.equal(closeCalls, 1)
+  assert.match(view.getByRole('alert').textContent, /无法重新加载应用/)
+  view.unmount()
+})
 
 afterEach(() => {
   cleanup()

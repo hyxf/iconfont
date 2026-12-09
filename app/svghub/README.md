@@ -9,9 +9,9 @@ pnpm --filter svghub tauri dev
 
 ## Data
 
-The desktop app directly uses `~/.svghub/icon.db` and `~/.svghub/svg/`, the same data directory used by the existing Spider tools. Startup creates the directory and its `svg/` child if they do not exist. It does not copy or validate the database before opening it.
+The desktop app defaults to `~/.svghub/icon.db` and `~/.svghub/svg/`. Choose a different data directory in Settings and reload the application to use its `icon.db` and `svg/`. Changing the directory does not move existing data. Choosing an empty directory creates a database there; an existing database must have a compatible SVG Hub schema. If a configured directory or its database becomes unavailable, the app reports an error instead of creating a replacement database.
 
-The first load applies the desktop schema migration to the existing database. Close Spider before importing because Spider replaces the database and SVG directory.
+Close the desktop app before importing because Spider replaces the database and SVG directory.
 
 Spider can continue importing downloaded data. **Exit the desktop app before importing**, and point `SVG_HOME` to the desktop data directory:
 
@@ -24,7 +24,7 @@ Import replaces `icon.db` and `svg/`, as it does for the Server. Relaunch the de
 ## Desktop operations
 
 - Application settings are stored by Tauri Store in `settings.json` under the app data directory (on macOS, `~/Library/Application Support/com.seven.svghub/`). Autostart is controlled by the operating system; its current state is synchronized to the store at startup and when the setting is opened or changed.
-- Search, paging, collection detail and favorites use `@tauri-apps/plugin-sql` with `~/.svghub/icon.db`.
+- Search, paging, collection detail and favorites use `@tauri-apps/plugin-sql` with `icon.db` in the selected directory.
 - SVG previews and source files are read from the data root through `@tauri-apps/plugin-fs`.
 - SVG and PNG exports use a native save dialog; code copying uses the native clipboard plugin.
 - The header's “开机启动” checkbox controls the autostart plugin. It reads the operating system's current setting when the app opens.
