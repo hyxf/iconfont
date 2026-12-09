@@ -47,6 +47,7 @@ test('directory changes show reload and report database close failures', async (
       if (command === 'plugin:dialog|open') return selected
       if (command === 'validate_data_directory') return
       if (command === 'plugin:autostart|is_enabled') return false
+      if (command === 'plugin:app|version') return '0.1.2'
       if (command === 'plugin:store|load') return 1
       if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
       if (command === 'plugin:store|set') return void values.set(args.key, args.value)
@@ -62,6 +63,7 @@ test('directory changes show reload and report database close failures', async (
   await getDatabase()
   const view = render(React.createElement(MemoryRouter, null, React.createElement(SettingsView)))
   await act(async () => {})
+  assert.ok(view.getByText('0.1.2'))
   assert.equal(view.queryByText('立即重新加载'), null)
   await act(async () => fireEvent.click(view.getByText('更改')))
   assert.ok(view.getByText('立即重新加载'))

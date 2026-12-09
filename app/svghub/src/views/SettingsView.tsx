@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { invoke } from '@tauri-apps/api/core'
+import { getVersion } from '@tauri-apps/api/app'
 import { homeDir, join } from '@tauri-apps/api/path'
 import { closeDatabase, getDataDirectory } from '../api'
 import {
@@ -22,6 +23,22 @@ export default function SettingsView() {
   const [directoryBusy, setDirectoryBusy] = useState(false)
   const [directory, setDirectory] = useState(() => getConfiguredDataDirectory())
   const [paths, setPaths] = useState<{ active: string; default: string }>()
+  const [version, setVersion] = useState('加载中…')
+
+  useEffect(() => {
+    let active = true
+    void getVersion().then(
+      value => {
+        if (active) setVersion(value)
+      },
+      () => {
+        if (active) setVersion('获取失败')
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -196,6 +213,10 @@ export default function SettingsView() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <h2 className="text-sm font-medium text-ink">应用版本</h2>
+            <span className="text-sm text-ink-muted">{version}</span>
           </div>
         </div>
         {error && (
