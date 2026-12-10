@@ -128,7 +128,7 @@ export default function SettingsView() {
 
   return (
     <section className="flex w-full flex-col items-center px-4 py-8">
-      <div className="w-full max-w-xl">
+      <div className="w-full max-w-2xl">
         <h1 className="mb-5 text-xl font-medium text-ink">设置</h1>
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex flex-col gap-3 px-5 py-4">
