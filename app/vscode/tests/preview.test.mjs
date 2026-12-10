@@ -12,7 +12,7 @@ test('restores each preview zoom after its webview is recreated', async () => {
   let saved
   function openPreview() {
     const elements = Object.fromEntries(
-      ['image', 'zoom-out', 'zoom-in', 'zoom-reset', 'reset-view', 'copy'].map(id => [
+      ['image', 'zoom-out', 'zoom-in', 'zoom-reset', 'reset-view', 'save', 'copy'].map(id => [
         id,
         {
           style: {},
@@ -61,7 +61,7 @@ test('preview zoom changes only the displayed size and can be reset', async () =
     format: 'cjs',
   })
   const elements = Object.fromEntries(
-    ['image', 'zoom-out', 'zoom-in', 'zoom-reset', 'reset-view', 'copy'].map(id => [
+    ['image', 'zoom-out', 'zoom-in', 'zoom-reset', 'reset-view', 'save', 'copy'].map(id => [
       id,
       {
         style: {},
@@ -89,6 +89,7 @@ test('preview zoom changes only the displayed size and can be reset', async () =
   let frame
   let onMessage
   let copyTimer
+  let saveTimer
   const messages = []
   vm.runInNewContext(source.code, {
     document: { getElementById: id => elements[id], querySelector: () => viewport },
@@ -105,7 +106,8 @@ test('preview zoom changes only the displayed size and can be reset', async () =
     },
     setTimeout(callback, delay) {
       assert.equal(delay, 800)
-      copyTimer = callback
+      if (elements.save.title === 'Saved') saveTimer = callback
+      else copyTimer = callback
       return 1
     },
     clearTimeout() {},
@@ -155,6 +157,17 @@ test('preview zoom changes only the displayed size and can be reset', async () =
   assert.equal(elements['zoom-reset'].textContent, '280%')
   elements['reset-view'].click()
   assert.equal(elements['zoom-reset'].textContent, '100%')
+  elements.save.click()
+  assert.equal(messages.at(-1).type, 'save')
+  assert.equal(elements.save.disabled, true)
+  onMessage({ data: { type: 'saved' } })
+  assert.equal(elements.save.title, 'Saved')
+  assert.equal(elements.save.disabled, false)
+  saveTimer()
+  assert.equal(elements.save.title, 'Save SVG')
+  elements.save.click()
+  onMessage({ data: { type: 'saveCancelled' } })
+  assert.equal(elements.save.disabled, false)
   elements.copy.click()
   assert.equal(messages.at(-1).type, 'copy')
   assert.equal(elements.copy.disabled, true)
