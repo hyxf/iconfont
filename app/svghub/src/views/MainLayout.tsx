@@ -4,8 +4,8 @@ import ToastContainer from '../components/ToastContainer'
 const navItems = [
   { to: '/groups', label: '图标库' },
   { to: '/favorites', label: '收藏' },
-  { to: '/settings', label: '设置' },
   { to: '/mcp', label: 'MCP' },
+  { to: '/settings', label: '设置' },
 ]
 
 function HubMark() {
