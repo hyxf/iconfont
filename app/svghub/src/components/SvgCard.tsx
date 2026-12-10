@@ -77,7 +77,11 @@ export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuer
           <Star className={`h-3.5 w-3.5 ${svg.favorited ? 'fill-current' : ''}`} />
         </button>
 
-        <div className="svg-artboard relative aspect-square overflow-hidden bg-artboard">
+        <div
+          className="svg-artboard relative aspect-square overflow-hidden bg-artboard"
+          onDoubleClick={() => setShowDownload(true)}
+          title="双击编辑 SVG"
+        >
           {previewUrl && (
             <img
               src={previewUrl}
