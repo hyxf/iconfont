@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import ToastContainer from '../components/ToastContainer'
+import { useMcpTabVisible } from '../utils/settings'
 
 const navItems = [
   { to: '/groups', label: '图标库' },
@@ -19,6 +20,8 @@ function HubMark() {
 
 export default function MainLayout() {
   const location = useLocation()
+  const mcpTabVisible = useMcpTabVisible()
+  const visibleNavItems = mcpTabVisible ? navItems : navItems.filter(({ to }) => to !== '/mcp')
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">
@@ -32,7 +35,7 @@ export default function MainLayout() {
           </Link>
 
           <nav aria-label="主导航" className="flex h-full shrink-0 items-center gap-6">
-            {navItems.map(({ to, label }) => {
+            {visibleNavItems.map(({ to, label }) => {
               const active = location.pathname.startsWith(to)
               return (
                 <NavLink

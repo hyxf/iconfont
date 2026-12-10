@@ -13,10 +13,13 @@ import {
   usePageSizes,
   setDataDirectory,
   getConfiguredDataDirectory,
-} from '../utils/pageSizes'
+  setMcpTabVisible,
+  useMcpTabVisible,
+} from '../utils/settings'
 
 export default function SettingsView() {
   const pageSizes = usePageSizes()
+  const mcpTabVisible = useMcpTabVisible()
   const [, setSearchParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -126,6 +129,18 @@ export default function SettingsView() {
     }
   }
 
+  async function updateMcpTabVisibility(visible: boolean) {
+    setSaving(true)
+    setError('')
+    try {
+      await setMcpTabVisible(visible)
+    } catch {
+      setError('保存 MCP 选项卡设置失败，请重试')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <section className="flex w-full flex-col items-center px-4 py-8">
       <div className="w-full max-w-2xl">
@@ -224,6 +239,20 @@ export default function SettingsView() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">显示 MCP 选项卡</h2>
+              <p className="mt-1 text-xs text-ink-muted">控制主导航中的 MCP 入口是否显示</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={mcpTabVisible}
+              onChange={event => void updateMcpTabVisibility(event.target.checked)}
+              disabled={saving}
+              aria-label="显示 MCP 选项卡"
+              className="h-4 w-4 accent-accent"
+            />
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
             <h2 className="text-sm font-medium text-ink">应用版本</h2>

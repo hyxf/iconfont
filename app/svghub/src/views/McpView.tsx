@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { Check, Copy, Power } from 'lucide-react'
 import { getDataDirectory } from '../api'
-import { getMcpSettings, saveMcpSettings } from '../utils/pageSizes'
+import { getMcpSettings, saveMcpSettings } from '../utils/settings'
 
 type Status = { running: boolean; port: number | null; error: string | null }
 type PendingAction = 'start' | 'stop' | 'port' | 'autostart' | null

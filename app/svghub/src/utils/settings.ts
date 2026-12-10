@@ -9,6 +9,7 @@ export type PageSizes = typeof DEFAULT_PAGE_SIZES
 
 const STORE_KEY = 'pageSizes'
 const CHANGE_EVENT = 'svghub:page-sizes-changed'
+const MCP_TAB_VISIBLE_KEY = 'mcpTabVisible'
 
 function isOption(value: unknown, options: number[]): value is number {
   return typeof value === 'number' && options.includes(value)
@@ -30,6 +31,7 @@ let storePromise: ReturnType<typeof load> | undefined
 let initialization: Promise<void> | undefined
 let writes: Promise<void> = Promise.resolve()
 let dataDirectory: string | null = null
+let mcpTabVisible = true
 
 function getSettingsStore() {
   return (storePromise ??= load('settings.json', { autoSave: false }).catch(error => {
@@ -42,7 +44,9 @@ async function loadSettings(): Promise<void> {
   const store = await getSettingsStore()
   const saved = await store.get<unknown>(STORE_KEY)
   const savedDirectory = await store.get<unknown>('dataDirectory')
+  const savedMcpTabVisible = await store.get<unknown>(MCP_TAB_VISIBLE_KEY)
   dataDirectory = typeof savedDirectory === 'string' && savedDirectory ? savedDirectory : null
+  mcpTabVisible = savedMcpTabVisible !== false
   const initial = normalizePageSizes(saved)
   if (saved === undefined) {
     await store.set(STORE_KEY, initial)
@@ -153,6 +157,27 @@ export function setPageSizes(next: PageSizes): Promise<void> {
   })
 }
 
+export function getMcpTabVisible(): boolean {
+  return mcpTabVisible
+}
+
+export function setMcpTabVisible(visible: boolean): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>(MCP_TAB_VISIBLE_KEY)
+    await store.set(MCP_TAB_VISIBLE_KEY, visible)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete(MCP_TAB_VISIBLE_KEY)
+      else await store.set(MCP_TAB_VISIBLE_KEY, previous)
+      throw error
+    }
+    mcpTabVisible = visible
+    window.dispatchEvent(new Event(CHANGE_EVENT))
+  })
+}
+
 function subscribe(callback: () => void): () => void {
   window.addEventListener(CHANGE_EVENT, callback)
   return () => window.removeEventListener(CHANGE_EVENT, callback)
@@ -160,4 +185,8 @@ function subscribe(callback: () => void): () => void {
 
 export function usePageSizes(): PageSizes {
   return useSyncExternalStore(subscribe, getPageSizes, () => DEFAULT_PAGE_SIZES)
+}
+
+export function useMcpTabVisible(): boolean {
+  return useSyncExternalStore(subscribe, getMcpTabVisible, () => true)
 }

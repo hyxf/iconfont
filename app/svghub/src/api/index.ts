@@ -1,7 +1,7 @@
 import Database from '@tauri-apps/plugin-sql'
 import { invoke } from '@tauri-apps/api/core'
 import type { RawDbCollection, RawDbIcon } from '../models/AppModel'
-import { getPageSizes, getConfiguredDataDirectory } from '../utils/pageSizes'
+import { getPageSizes, getConfiguredDataDirectory } from '../utils/settings'
 let databasePromise: Promise<Database> | undefined
 let dataDirectoryPromise: Promise<string> | undefined
 

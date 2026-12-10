@@ -14,7 +14,7 @@ import {
   initializeSettings,
   saveAutostart,
   setDataDirectory,
-} from './utils/pageSizes'
+} from './utils/settings'
 
 let mcpInitialization: Promise<void> | undefined
 

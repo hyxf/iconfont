@@ -6,7 +6,7 @@ import { useBaseList } from './useBaseList'
 import { createFavoriteActions } from './useFavoriteActions'
 import { useSvgClipboard } from './useSvgClipboard'
 import type { SvgGroup, SvgItem, RawDbCollection, RawDbIcon } from '../models/AppModel'
-import { usePageSizes } from '../utils/pageSizes'
+import { usePageSizes } from '../utils/settings'
 
 export const useGroupsViewModel = () => {
   const { query, page, tab, updateQuery, updatePage, updateTab } = useBaseList()
