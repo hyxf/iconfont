@@ -55,6 +55,12 @@ export default function McpView() {
     return () => window.clearInterval(timer)
   }, [busy])
 
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(null), 500)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
   async function run(action: () => Promise<void>, pending: PendingAction) {
     setBusy(true)
     setPendingAction(pending)
@@ -80,7 +86,6 @@ export default function McpView() {
     try {
       await writeText(value)
       setCopied(kind)
-      setNotice(kind === 'address' ? '连接地址已复制' : 'Codex 命令已复制')
     } catch (reason) {
       setCopied(null)
       setError(`复制失败：${String(reason)}`)
@@ -294,14 +299,6 @@ export default function McpView() {
           </div>
 
           <div className="border-t border-line px-5 py-5 sm:px-6">
-            <h2 className="text-sm font-medium text-ink">当前数据目录</h2>
-            <p className="mt-2 break-all text-sm text-ink-secondary">{directory}</p>
-            <p className="mt-1 text-xs leading-5 text-ink-muted">
-              更改目录后需重新加载应用；导入数据前请退出 SVG Hub
-            </p>
-          </div>
-
-          <div className="border-t border-line px-5 py-5 sm:px-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-sm font-medium text-ink">连接 Codex</h2>
@@ -330,6 +327,14 @@ export default function McpView() {
               {status.running
                 ? '已配置过？更换端口后，请更新 Codex 中的服务地址'
                 : '启动服务后，Codex 才能连接。服务随 SVG Hub 退出而停止'}
+            </p>
+          </div>
+
+          <div className="border-t border-line px-5 py-5 sm:px-6">
+            <h2 className="text-sm font-medium text-ink">当前数据目录</h2>
+            <p className="mt-2 break-all text-sm text-ink-secondary">{directory}</p>
+            <p className="mt-1 text-xs leading-5 text-ink-muted">
+              更改目录后需重新加载应用；导入数据前请退出 SVG Hub
             </p>
           </div>
         </div>
