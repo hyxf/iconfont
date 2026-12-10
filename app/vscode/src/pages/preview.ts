@@ -12,9 +12,12 @@ const zoomOut = document.getElementById('zoom-out') as HTMLButtonElement
 const zoomIn = document.getElementById('zoom-in') as HTMLButtonElement
 const zoomReset = document.getElementById('zoom-reset') as HTMLButtonElement
 const resetView = document.getElementById('reset-view') as HTMLButtonElement
+const save = document.getElementById('save') as HTMLButtonElement
 const copy = document.getElementById('copy') as HTMLButtonElement
+const saveIcon = save.innerHTML
 const copyIcon = copy.innerHTML
 let copyTimer: ReturnType<typeof setTimeout> | undefined
+let saveTimer: ReturnType<typeof setTimeout> | undefined
 const minZoom = 60
 const maxZoom = 280
 const saved = vscode.getState() as { zoom?: unknown } | undefined
@@ -30,6 +33,18 @@ function resetCopy() {
   copy.title = 'Copy SVG'
   copy.setAttribute('aria-label', 'Copy SVG')
 }
+function resetSave() {
+  save.innerHTML = saveIcon
+  save.classList.remove('is-copied')
+  save.title = 'Save SVG'
+  save.setAttribute('aria-label', 'Save SVG')
+}
+save.addEventListener('click', () => {
+  clearTimeout(saveTimer)
+  resetSave()
+  save.disabled = true
+  vscode.postMessage({ type: 'save' })
+})
 copy.addEventListener('click', () => {
   clearTimeout(copyTimer)
   resetCopy()
@@ -37,6 +52,16 @@ copy.addEventListener('click', () => {
   vscode.postMessage({ type: 'copy' })
 })
 window.addEventListener('message', event => {
+  if (event.data?.type === 'saved' || event.data?.type === 'saveCancelled' || event.data?.type === 'saveError') {
+    save.disabled = false
+    if (event.data.type !== 'saved') return
+    save.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+    save.classList.add('is-copied')
+    save.title = 'Saved'
+    save.setAttribute('aria-label', 'SVG saved')
+    saveTimer = setTimeout(resetSave, 800)
+    return
+  }
   if (event.data?.type !== 'copied' && event.data?.type !== 'copyError') return
   copy.disabled = false
   if (event.data.type === 'copyError') return

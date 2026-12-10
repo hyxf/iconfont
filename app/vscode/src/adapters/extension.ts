@@ -1,6 +1,7 @@
 import * as vscode from 'vscode'
 import { activateUpdateFeature } from '@hyxf/vs-update'
 import crypto from 'node:crypto'
+import path from 'node:path'
 import { FilterQueue } from '../core/filterQueue.js'
 import type { FilterAction, ViewRequest, ViewResponse } from '../core/models.js'
 import type { IconSource } from '../core/types.js'
@@ -111,6 +112,7 @@ class IconsView {
     string,
     {
       panel: vscode.WebviewPanel
+      name: string
       file: string
       readOriginal: () => Promise<string>
       generation: number
@@ -305,6 +307,7 @@ class IconsView {
     let entry = this.panels.get(key)
     if (entry) {
       entry.panel.title = name
+      entry.name = name
       entry.readOriginal = readOriginal
       entry.panel.reveal()
       if (entry.file === file && entry.generation === this.generation) return
@@ -320,11 +323,37 @@ class IconsView {
           localResourceRoots: this.registration.resourceRoots(this.context, directory),
         }
       )
-      entry = { panel, file, readOriginal, generation: this.generation }
+      entry = { panel, name, file, readOriginal, generation: this.generation }
       this.panels.set(key, entry)
       panel.onDidDispose(() => this.panels.delete(key))
       const preview = entry
       panel.webview.onDidReceiveMessage(async message => {
+        if (message?.type === 'save') {
+          try {
+            const workspace = vscode.workspace.workspaceFolders?.[0]
+            const svg = await preview.readOriginal()
+            const baseName = path.basename(preview.name).replace(/[\\/:*?"<>|]/g, '_') || 'icon'
+            const target = await vscode.window.showSaveDialog({
+              defaultUri: vscode.Uri.joinPath(
+                workspace?.uri ?? vscode.Uri.file(path.dirname(preview.file)),
+                `${baseName}.svg`
+              ),
+              filters: { SVG: ['svg'] },
+            })
+            if (!target) {
+              void panel.webview.postMessage({ type: 'saveCancelled' })
+              return
+            }
+            await vscode.workspace.fs.writeFile(target, Buffer.from(svg, 'utf8'))
+            void panel.webview.postMessage({ type: 'saved' })
+            void vscode.window.showInformationMessage(`Saved SVG to ${target.fsPath}`)
+          } catch (error) {
+            this.report(error)
+            void panel.webview.postMessage({ type: 'saveError' })
+            void vscode.window.showErrorMessage('Failed to save SVG. Please try again.')
+          }
+          return
+        }
         if (message?.type !== 'copy') return
         try {
           await vscode.env.clipboard.writeText(await preview.readOriginal())
@@ -356,7 +385,7 @@ class IconsView {
       `<main>`,
       `<div class="preview">`,
       `<div class="viewport"><img id="image" src="${image}" alt="Icon preview"></div>`,
-      `<div class="preview-actions" role="group" aria-label="Icon actions"><button id="copy" type="button" title="Copy SVG" aria-label="Copy SVG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>`,
+      `<div class="preview-actions" role="group" aria-label="Icon actions"><button id="save" type="button" title="Save SVG" aria-label="Save SVG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button><button id="copy" type="button" title="Copy SVG" aria-label="Copy SVG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>`,
       `<button id="reset-view" type="button" title="Reset zoom" aria-label="Reset zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
       `</button></div><div class="toolbar"><div class="zoom-controls" aria-label="Preview zoom"><button id="zoom-out" aria-label="Zoom out preview" title="Zoom out">−</button>`,
       `<button id="zoom-reset" aria-label="Reset preview zoom" title="Reset zoom">100%</button>`,
