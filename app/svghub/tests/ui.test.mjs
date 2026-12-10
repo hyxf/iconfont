@@ -39,6 +39,7 @@ const { default: McpView } = await import('../src/views/McpView.tsx')
 test('MCP page starts and stops the local service and displays its address', async () => {
   let running = false
   let activePort = null
+  let clipboard = ''
   const values = new Map()
   window.__TAURI_INTERNALS__ = {
     async invoke(command, args) {
@@ -46,6 +47,10 @@ test('MCP page starts and stops the local service and displays its address', asy
       if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
       if (command === 'plugin:store|set') return void values.set(args.key, args.value)
       if (command === 'plugin:store|save') return
+      if (command === 'plugin:clipboard-manager|write_text') {
+        clipboard = args.text
+        return
+      }
       if (command === 'data_directory') return '/home/user/.svghub'
       if (command === 'mcp_status')
         return { running, port: running ? activePort : null, error: null }
@@ -66,12 +71,62 @@ test('MCP page starts and stops the local service and displays its address', asy
   await act(async () =>
     fireEvent.change(view.getByLabelText('端口'), { target: { value: '4567' } })
   )
+  assert.ok(view.getByText('尚未保存 · 启动服务时也会使用此端口'))
   await act(async () => fireEvent.click(view.getByText('启动服务')))
   assert.equal(running, true)
   assert.equal(values.get('mcp').port, 4567)
   assert.ok(view.getByText('http://127.0.0.1:4567/mcp'))
+  await act(async () => fireEvent.click(view.getByText('复制地址')))
+  assert.equal(clipboard, 'http://127.0.0.1:4567/mcp')
+  assert.ok(view.getByText('连接地址已复制'))
+  await act(async () => fireEvent.click(view.getByText('复制命令')))
+  assert.equal(clipboard, 'codex mcp add svghub --url http://127.0.0.1:4567/mcp')
+  assert.ok(view.getByText('Codex 命令已复制'))
   await act(async () => fireEvent.click(view.getByText('停止服务')))
   assert.equal(running, false)
+  view.unmount()
+})
+
+test('MCP keeps the page and current status stable while the service starts and stops', async () => {
+  const start = deferred()
+  const stop = deferred()
+  const values = new Map([['mcp', { port: 3456, autoStart: false }]])
+  let running = false
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') return
+      if (command === 'mcp_status') return { running, port: running ? 3456 : null, error: null }
+      if (command === 'mcp_start') {
+        await start.promise
+        running = true
+        return
+      }
+      if (command === 'mcp_stop') {
+        await stop.promise
+        running = false
+        return
+      }
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  const view = render(React.createElement(McpView))
+  await waitFor(() => assert.equal(view.getByText('启动服务').disabled, false))
+  const heading = view.getByText('本地 MCP 服务')
+  await act(async () => fireEvent.click(view.getByText('启动服务')))
+  assert.ok(view.getByText('正在启动…').disabled)
+  assert.ok(view.getByText('已停止 · 启动后可连接 AI 工具'))
+  assert.equal(view.getByText('本地 MCP 服务'), heading)
+  await act(async () => start.resolve())
+  assert.ok(view.getByText('运行中 · 仅本机可访问'))
+  const address = view.getByText('http://127.0.0.1:3456/mcp')
+  await act(async () => fireEvent.click(view.getByText('停止服务')))
+  assert.ok(view.getByText('正在停止…').disabled)
+  assert.ok(view.getByText('运行中 · 仅本机可访问'))
+  assert.equal(view.getByText('http://127.0.0.1:3456/mcp'), address)
+  await act(async () => stop.resolve())
+  assert.ok(view.getByText('已停止 · 启动后可连接 AI 工具'))
   view.unmount()
 })
 
