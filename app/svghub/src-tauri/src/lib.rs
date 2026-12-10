@@ -5,6 +5,7 @@ use sqlx::{
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
+    time::Duration,
 };
 use tauri::Manager;
 mod mcp;
@@ -259,6 +260,21 @@ pub fn run() {
                 }
                 window.set_min_size(Some(tauri::LogicalSize::new(900.0, 650.0)))?;
             }
+            let app_handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(5));
+                if let Some(window) = app_handle.get_webview_window("main") {
+                    match window.is_visible() {
+                        Ok(false) => {
+                            if let Err(error) = window.show() {
+                                eprintln!("启动兜底显示主窗口失败: {error}");
+                            }
+                        }
+                        Ok(true) => {}
+                        Err(error) => eprintln!("检查主窗口显示状态失败: {error}"),
+                    }
+                }
+            });
             #[cfg(desktop)]
             app.handle().plugin(tauri_plugin_autostart::init(
                 tauri_plugin_autostart::MacosLauncher::LaunchAgent,

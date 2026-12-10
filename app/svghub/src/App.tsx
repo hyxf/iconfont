@@ -5,7 +5,8 @@ import FavoritesView from './views/FavoritesView'
 import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
 import McpView from './views/McpView'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useState } from 'react'
 import { getDatabase } from './api'
 import { isEnabled } from '@tauri-apps/plugin-autostart'
@@ -32,6 +33,14 @@ export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (!isTauri()) return
+
+    void getCurrentWindow()
+      .show()
+      .catch((error: unknown) => console.error('显示主窗口失败', error))
+  }, [])
 
   useEffect(() => {
     let active = true
