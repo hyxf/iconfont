@@ -160,11 +160,6 @@ export default function McpView() {
   return (
     <section className="flex w-full flex-col items-center px-4 py-8 sm:px-8">
       <div className="w-full max-w-2xl">
-        <header className="mb-6">
-          <h1 className="text-xl font-medium text-ink">MCP</h1>
-          <p className="mt-2 text-sm text-ink-muted">让 Codex 等 AI 工具访问本地图标库</p>
-        </header>
-
         <div className="overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-6">
             <div className="flex items-start gap-3">
