@@ -23,7 +23,10 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pr
 
       <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
         <span>第</span>
-        <span aria-label={`第 ${currentPage} 页`} className="min-w-5 text-center text-ink-secondary">
+        <span
+          aria-label={`第 ${currentPage} 页`}
+          className="min-w-5 text-center text-ink-secondary"
+        >
           {currentPage}
         </span>
         <span className="whitespace-nowrap">/ 共 {totalPages} 页</span>

@@ -35,3 +35,4 @@ coverage
 .aicode.json
 .vscode
 app/server/data
+app/svghub/src-tauri/target

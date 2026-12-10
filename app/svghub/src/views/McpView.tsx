@@ -200,12 +200,12 @@ export default function McpView() {
               {!statusReady
                 ? '正在读取…'
                 : pendingAction === 'start'
-                ? '正在启动…'
-                : pendingAction === 'stop'
-                  ? '正在停止…'
-                  : status.running
-                    ? '停止服务'
-                    : '启动服务'}
+                  ? '正在启动…'
+                  : pendingAction === 'stop'
+                    ? '正在停止…'
+                    : status.running
+                      ? '停止服务'
+                      : '启动服务'}
             </button>
           </div>
 

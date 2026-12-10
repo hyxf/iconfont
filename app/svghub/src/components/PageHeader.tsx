@@ -54,7 +54,7 @@ export default function PageHeader({ searchQuery, onSearch }: Props) {
               </button>
             )}
           </label>,
-          searchSlot,
+          searchSlot
         )}
     </>
   )

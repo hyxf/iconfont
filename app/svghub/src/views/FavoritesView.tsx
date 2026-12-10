@@ -33,10 +33,7 @@ export default function FavoritesView() {
 
   return (
     <div className="flex flex-col h-full">
-      <PageHeader
-        searchQuery={state.searchQuery}
-        onSearch={actions.updateQuery}
-      />
+      <PageHeader searchQuery={state.searchQuery} onSearch={actions.updateQuery} />
 
       <div className="relative flex min-h-0 w-full flex-1 flex-col px-4 py-3 sm:px-8 sm:py-4">
         <Tabs activeTab={state.activeTab} tabs={tabs} onChange={actions.updateTab} />
