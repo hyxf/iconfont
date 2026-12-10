@@ -29,7 +29,7 @@ const {
   saveAutostart,
   getConfiguredDataDirectory,
   setDataDirectory,
-} = await import('../src/utils/settings.ts')
+} = await import('../src/utils/appSettings.ts')
 
 test('initializes defaults and serializes changes while recovering from save errors', async () => {
   failSave = true

@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import ToastContainer from '../components/ToastContainer'
-import { useMcpTabVisible } from '../utils/settings'
+import { useMcpTabVisible } from '../utils/appSettings'
 
 const navItems = [
   { to: '/groups', label: '图标库' },

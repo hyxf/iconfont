@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
-import { saveAutostart } from '../utils/settings'
+import { saveAutostart } from '../utils/appSettings'
 
 export default function AutostartToggle({ showText = true }: { showText?: boolean }) {
   const [enabled, setEnabled] = useState(false)

@@ -6,7 +6,7 @@ import { SvgApi } from '../api'
 import { useBaseList } from './useBaseList'
 import { useSvgClipboard } from './useSvgClipboard'
 import type { RawDbCollection, RawDbIcon } from '../models/AppModel'
-import { usePageSizes } from '../utils/settings'
+import { usePageSizes } from '../utils/appSettings'
 
 export const useGroupDetailViewModel = () => {
   const { groupId } = useParams()

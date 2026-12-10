@@ -15,7 +15,7 @@ import {
   getConfiguredDataDirectory,
   setMcpTabVisible,
   useMcpTabVisible,
-} from '../utils/settings'
+} from '../utils/appSettings'
 
 export default function SettingsView() {
   const pageSizes = usePageSizes()
