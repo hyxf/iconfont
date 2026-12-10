@@ -18,7 +18,6 @@ export default function McpView() {
   const [busy, setBusy] = useState(true)
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [copied, setCopied] = useState<'address' | 'command' | null>(null)
   const refresh = async () => {
     setStatus(await invoke<Status>('mcp_status'))
@@ -73,7 +72,6 @@ export default function McpView() {
     setBusy(true)
     setPendingAction(pending)
     setError('')
-    setNotice('')
     setCopied(null)
     try {
       await action()
@@ -90,7 +88,6 @@ export default function McpView() {
   }
   async function copy(value: string, kind: 'address' | 'command') {
     setError('')
-    setNotice('')
     try {
       await writeText(value)
       setCopied(kind)
@@ -109,7 +106,6 @@ export default function McpView() {
     const value = validPort()
     await saveMcpSettings({ port: value, autoStart })
     setSavedPort(value)
-    setNotice('端口设置已保存')
     return value
   }
   async function startService() {
@@ -353,11 +349,6 @@ export default function McpView() {
             className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
             {error || status.error}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="mt-4 text-sm text-ink-muted">
-            {notice}
           </p>
         )}
       </div>
