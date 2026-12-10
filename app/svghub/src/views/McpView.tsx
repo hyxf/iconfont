@@ -13,13 +13,17 @@ export default function McpView() {
   const [savedPort, setSavedPort] = useState(3456)
   const [autoStart, setAutoStart] = useState(false)
   const [status, setStatus] = useState<Status>({ running: false, port: null, error: null })
+  const [statusReady, setStatusReady] = useState(false)
   const [directory, setDirectory] = useState('')
   const [busy, setBusy] = useState(true)
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [copied, setCopied] = useState<'address' | 'command' | null>(null)
-  const refresh = async () => setStatus(await invoke<Status>('mcp_status'))
+  const refresh = async () => {
+    setStatus(await invoke<Status>('mcp_status'))
+    setStatusReady(true)
+  }
 
   useEffect(() => {
     let active = true
@@ -30,6 +34,7 @@ export default function McpView() {
         setSavedPort(settings.port)
         setAutoStart(settings.autoStart)
         setStatus(current)
+        setStatusReady(true)
         setDirectory(path)
         setBusy(false)
       },
@@ -49,7 +54,10 @@ export default function McpView() {
     if (busy) return
     const timer = window.setInterval(() => {
       void invoke<Status>('mcp_status')
-        .then(setStatus)
+        .then(current => {
+          setStatus(current)
+          setStatusReady(true)
+        })
         .catch(() => {})
     }, 3000)
     return () => window.clearInterval(timer)
@@ -170,14 +178,18 @@ export default function McpView() {
               <div>
                 <h2 className="text-sm font-medium text-ink">本地 MCP 服务</h2>
                 <p role="status" aria-live="polite" className="mt-1 text-sm text-ink-muted">
-                  {status.running ? '运行中 · 仅本机可访问' : '已停止 · 启动后可连接 AI 工具'}
+                  {!statusReady
+                    ? '正在读取服务状态…'
+                    : status.running
+                      ? '运行中 · 仅本机可访问'
+                      : '已停止 · 启动后可连接 AI 工具'}
                 </p>
               </div>
             </div>
             <button
               type="button"
-              disabled={busy}
-              className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait ${status.running ? 'border border-line text-ink-secondary hover:bg-canvas' : 'bg-accent text-white hover:bg-[#284b70]'}`}
+              disabled={busy || !statusReady}
+              className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait ${!statusReady ? 'border border-line text-ink-muted' : status.running ? 'border border-line text-ink-secondary hover:bg-canvas' : 'bg-accent text-white hover:bg-[#284b70]'}`}
               onClick={() =>
                 void run(
                   async () => {
@@ -189,7 +201,9 @@ export default function McpView() {
               }
             >
               <Power size={16} strokeWidth={1.5} aria-hidden="true" />
-              {pendingAction === 'start'
+              {!statusReady
+                ? '正在读取…'
+                : pendingAction === 'start'
                 ? '正在启动…'
                 : pendingAction === 'stop'
                   ? '正在停止…'
