@@ -34,11 +34,155 @@ const { useGroupsViewModel } = await import('../src/viewmodels/useGroupsViewMode
 const { useFavoritesViewModel } = await import('../src/viewmodels/useFavoritesViewModel.ts')
 const { useGroupDetailViewModel } = await import('../src/viewmodels/useGroupDetailViewModel.ts')
 const { default: SettingsView } = await import('../src/views/SettingsView.tsx')
+const { default: McpView } = await import('../src/views/McpView.tsx')
+
+test('MCP page starts and stops the local service and displays its address', async () => {
+  let running = false
+  let activePort = null
+  const values = new Map()
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'plugin:store|load') return 1
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') return
+      if (command === 'data_directory') return '/home/user/.svghub'
+      if (command === 'mcp_status')
+        return { running, port: running ? activePort : null, error: null }
+      if (command === 'mcp_start') {
+        running = true
+        activePort = args.port
+        return
+      }
+      if (command === 'mcp_stop') {
+        running = false
+        return
+      }
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  const view = render(React.createElement(McpView))
+  await waitFor(() => assert.equal(view.getByText('启动服务').disabled, false))
+  await act(async () =>
+    fireEvent.change(view.getByLabelText('端口'), { target: { value: '4567' } })
+  )
+  await act(async () => fireEvent.click(view.getByText('启动服务')))
+  assert.equal(running, true)
+  assert.equal(values.get('mcp').port, 4567)
+  assert.ok(view.getByText('http://127.0.0.1:4567/mcp'))
+  await act(async () => fireEvent.click(view.getByText('停止服务')))
+  assert.equal(running, false)
+  view.unmount()
+})
+
+test('MCP start preserves saved settings when binding or saving fails', async () => {
+  const values = new Map([['mcp', { port: 3456, autoStart: true }]])
+  let activePort = null
+  let failStart = true
+  let failSave = false
+  let failStop = false
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') {
+        if (failSave) throw new Error('save failed')
+        return
+      }
+      if (command === 'mcp_status')
+        return { running: activePort !== null, port: activePort, error: null }
+      if (command === 'mcp_start') {
+        if (failStart) throw new Error('port occupied')
+        activePort = args.port
+        return
+      }
+      if (command === 'mcp_stop') {
+        if (failStop) throw new Error('stop failed')
+        activePort = null
+        return
+      }
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  const view = render(React.createElement(McpView))
+  await waitFor(() => assert.equal(view.getByText('启动服务').disabled, false))
+  await act(async () =>
+    fireEvent.change(view.getByLabelText('端口'), { target: { value: '4567' } })
+  )
+  await act(async () => fireEvent.click(view.getByText('启动服务')))
+  assert.deepEqual(values.get('mcp'), { port: 3456, autoStart: true })
+  assert.equal(activePort, null)
+  assert.match(view.getByRole('alert').textContent, /port occupied/)
+  failStart = false
+  failSave = true
+  await act(async () => fireEvent.click(view.getByText('启动服务')))
+  assert.equal(activePort, null)
+  assert.deepEqual(values.get('mcp'), { port: 3456, autoStart: true })
+  assert.match(view.getByRole('alert').textContent, /save failed/)
+  failStop = true
+  await act(async () => fireEvent.click(view.getByText('启动服务')))
+  assert.equal(activePort, 4567)
+  assert.deepEqual(values.get('mcp'), { port: 3456, autoStart: true })
+  assert.match(view.getByRole('alert').textContent, /save failed.*stop failed/)
+  assert.ok(view.getByText('http://127.0.0.1:4567/mcp'))
+  view.unmount()
+})
+
+test('MCP retains the original saved port when a new port cannot start', async () => {
+  const values = new Map([['mcp', { port: 3456, autoStart: true }]])
+  let activePort = 3456
+  let failNewPort = true
+  let failSave = false
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') {
+        if (failSave) throw new Error('save failed')
+        return
+      }
+      if (command === 'mcp_status')
+        return { running: activePort !== null, port: activePort, error: null }
+      if (command === 'mcp_stop') {
+        activePort = null
+        return
+      }
+      if (command === 'mcp_start') {
+        if (args.port === 4567 && failNewPort) throw new Error('port occupied')
+        activePort = args.port
+        return
+      }
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  const view = render(React.createElement(McpView))
+  await waitFor(() => assert.equal(view.getByText('停止服务').disabled, false))
+  await act(async () =>
+    fireEvent.change(view.getByLabelText('端口'), { target: { value: '4567' } })
+  )
+  await act(async () => fireEvent.click(view.getByText('应用并重启服务')))
+  assert.equal(activePort, 3456)
+  assert.deepEqual(values.get('mcp'), { port: 3456, autoStart: true })
+  assert.equal(view.getByLabelText('端口').value, '3456')
+  assert.match(view.getByRole('alert').textContent, /已恢复原端口/)
+  failNewPort = false
+  failSave = true
+  await act(async () =>
+    fireEvent.change(view.getByLabelText('端口'), { target: { value: '4567' } })
+  )
+  await act(async () => fireEvent.click(view.getByText('应用并重启服务')))
+  assert.equal(activePort, 3456)
+  assert.deepEqual(values.get('mcp'), { port: 3456, autoStart: true })
+  assert.match(view.getByRole('alert').textContent, /已恢复原端口.*save failed/)
+  view.unmount()
+})
 
 test('directory changes show reload and report database close failures', async () => {
   const values = new Map()
   let selected = '/icons'
   let closeCalls = 0
+  let activePort = 3456
+  let failRestore = false
   window.__TAURI_INTERNALS__ = {
     async invoke(command, args) {
       if (command === 'data_directory') return '/home/user/.svghub'
@@ -46,6 +190,16 @@ test('directory changes show reload and report database close failures', async (
       if (command === 'plugin:path|join') return args.paths.join('/')
       if (command === 'plugin:dialog|open') return selected
       if (command === 'validate_data_directory') return
+      if (command === 'mcp_status') return { running: activePort !== null, port: activePort }
+      if (command === 'mcp_stop') {
+        activePort = null
+        return
+      }
+      if (command === 'mcp_start') {
+        if (failRestore) throw new Error('restore failed')
+        activePort = args.port
+        return
+      }
       if (command === 'plugin:autostart|is_enabled') return false
       if (command === 'plugin:app|version') return '0.1.2'
       if (command === 'plugin:store|load') return 1
@@ -75,7 +229,12 @@ test('directory changes show reload and report database close failures', async (
   assert.ok(view.getByText('立即重新加载'))
   await act(async () => fireEvent.click(view.getByText('立即重新加载')))
   assert.equal(closeCalls, 1)
+  assert.equal(activePort, 3456)
   assert.match(view.getByRole('alert').textContent, /无法重新加载应用/)
+  failRestore = true
+  await act(async () => fireEvent.click(view.getByText('立即重新加载')))
+  assert.equal(activePort, null)
+  assert.match(view.getByRole('alert').textContent, /恢复 MCP 服务失败.*restore failed/)
   view.unmount()
 })
 

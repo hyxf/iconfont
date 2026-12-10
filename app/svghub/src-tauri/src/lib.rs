@@ -7,6 +7,38 @@ use std::{
     sync::Mutex,
 };
 use tauri::Manager;
+mod mcp;
+
+#[tauri::command]
+async fn mcp_status(manager: tauri::State<'_, mcp::McpManager>) -> Result<mcp::McpStatus, String> {
+    Ok(manager.status().await)
+}
+
+#[tauri::command]
+async fn mcp_start(
+    port: u16,
+    manager: tauri::State<'_, mcp::McpManager>,
+    directory: tauri::State<'_, DataDirectory>,
+) -> Result<(), String> {
+    let directory = directory
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .clone()
+        .ok_or("数据目录尚未初始化")?;
+    match manager.start(port, directory).await {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            manager.set_error(error.clone()).await;
+            Err(error)
+        }
+    }
+}
+
+#[tauri::command]
+async fn mcp_stop(manager: tauri::State<'_, mcp::McpManager>) -> Result<(), String> {
+    manager.stop().await
+}
 
 #[derive(Default)]
 struct DataDirectory(Mutex<Option<PathBuf>>);
@@ -208,6 +240,7 @@ async fn read_svg(
 pub fn run() {
     tauri::Builder::default()
         .manage(DataDirectory::default())
+        .manage(mcp::McpManager::default())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_sql::Builder::default().build())
@@ -236,7 +269,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             data_directory,
             validate_data_directory,
-            read_svg
+            read_svg,
+            mcp_status,
+            mcp_start,
+            mcp_stop
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

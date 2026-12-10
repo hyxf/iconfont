@@ -99,6 +99,35 @@ export function saveAutostart(enabled: boolean): Promise<void> {
   })
 }
 
+export type McpSettings = { port: number; autoStart: boolean }
+
+export async function getMcpSettings(): Promise<McpSettings> {
+  const store = await getSettingsStore()
+  const value = await store.get<Partial<McpSettings>>('mcp')
+  return {
+    port:
+      Number.isInteger(value?.port) && value!.port! >= 1 && value!.port! <= 65535
+        ? value!.port!
+        : 3456,
+    autoStart: value?.autoStart === true,
+  }
+}
+
+export function saveMcpSettings(settings: McpSettings): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>('mcp')
+    await store.set('mcp', settings)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete('mcp')
+      else await store.set('mcp', previous)
+      throw error
+    }
+  })
+}
+
 function enqueueWrite(write: () => Promise<void>): Promise<void> {
   const result = writes.then(write)
   writes = result.catch(() => {})

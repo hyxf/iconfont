@@ -21,6 +21,22 @@ SVG_HOME='/path/to/com.seven.svghub/data' pnpm --filter svghub-spider spider imp
 
 Import replaces `icon.db` and `svg/`, as it does for the Server. Relaunch the desktop app afterward. `SVG_HOME` must be an absolute path in this command.
 
+## Local MCP service
+
+Open **MCP** in the desktop navigation, select a port, and start the service. It listens only on `127.0.0.1` and stops when SVG Hub exits. The page can enable automatic MCP startup separately from the operating system's application autostart setting.
+
+To connect Codex, run the command shown on the MCP page, for example:
+
+```bash
+codex mcp add svghub --url http://127.0.0.1:3456/mcp
+```
+
+Start a new Codex session after adding the server. Codex can search icon names with `search_icons` and retrieve SVG text with `get_icon_svg`. Search results are valid only until the MCP service restarts. The service reads the active desktop data directory and does not modify icons. Local applications can access the unauthenticated service; do not expose it to a network. Close SVG Hub before importing or replacing the database.
+
+Codex can reconnect after the service restarts on the same port, but existing icon references expire. If the port changes, update the URL in the Codex MCP configuration and restart the Codex session or reload its MCP configuration. To replace the CLI entry, run `codex mcp remove svghub`, then run the new `codex mcp add` command shown in SVG Hub.
+
+The official `@modelcontextprotocol/conformance` server scenarios `server-initialize`, `ping`, `tools-list`, and `dns-rebinding-protection` apply to SVG Hub. Other scenarios may require the conformance suite's example tools, resources, or prompts, which SVG Hub does not expose. The Rust MCP tests additionally exercise SVG Hub tool calls, invalid inputs, and expired references.
+
 ## Desktop operations
 
 - Application settings are stored by Tauri Store in `settings.json` under the app data directory (on macOS, `~/Library/Application Support/com.seven.svghub/`). Autostart is controlled by the operating system; its current state is synchronized to the store at startup and when the setting is opened or changed.

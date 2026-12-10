@@ -4,10 +4,29 @@ import GroupsView from './views/GroupsView'
 import FavoritesView from './views/FavoritesView'
 import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
+import McpView from './views/McpView'
+import { invoke } from '@tauri-apps/api/core'
 import { useEffect, useState } from 'react'
 import { getDatabase } from './api'
 import { isEnabled } from '@tauri-apps/plugin-autostart'
-import { initializeSettings, saveAutostart, setDataDirectory } from './utils/pageSizes'
+import {
+  getMcpSettings,
+  initializeSettings,
+  saveAutostart,
+  setDataDirectory,
+} from './utils/pageSizes'
+
+let mcpInitialization: Promise<void> | undefined
+
+function initializeMcp() {
+  return (mcpInitialization ??= getMcpSettings()
+    .then(async settings => {
+      if (settings.autoStart) await invoke('mcp_start', { port: settings.port })
+    })
+    .catch(error => {
+      console.error('MCP 自动启动失败', error)
+    }))
+}
 
 export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -26,6 +45,9 @@ export default function App() {
     })
     void settings
       .then(() => getDatabase())
+      .then(async () => {
+        await initializeMcp()
+      })
       .then(
         () => active && setStatus('ready'),
         reason => {
@@ -89,6 +111,7 @@ export default function App() {
           <Route path="favorites" element={<FavoritesView />} />
 
           <Route path="settings" element={<SettingsView />} />
+          <Route path="mcp" element={<McpView />} />
 
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/groups" replace />} />

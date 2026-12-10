@@ -86,11 +86,23 @@ export default function SettingsView() {
   async function reloadApp() {
     setDirectoryBusy(true)
     setError('')
+    let stoppedPort: number | null = null
     try {
+      const status = await invoke<{ running: boolean; port: number | null }>('mcp_status')
+      await invoke('mcp_stop')
+      if (status.running) stoppedPort = status.port
       await closeDatabase()
       window.location.reload()
     } catch (reason) {
-      setError(`无法重新加载应用：${String(reason)}`)
+      let message = `无法重新加载应用：${String(reason)}`
+      if (stoppedPort !== null) {
+        try {
+          await invoke('mcp_start', { port: stoppedPort })
+        } catch (restore) {
+          message += `；恢复 MCP 服务失败：${String(restore)}`
+        }
+      }
+      setError(message)
       setDirectoryBusy(false)
     }
   }
