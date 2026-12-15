@@ -1,4 +1,7 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { listen } from '@tauri-apps/api/event'
+import { isTauri } from '@tauri-apps/api/core'
+import { useEffect } from 'react'
 import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
 
@@ -20,8 +23,24 @@ function HubMark() {
 
 export default function MainLayout() {
   const location = useLocation()
+  const navigate = useNavigate()
   const mcpTabVisible = useMcpTabVisible()
   const visibleNavItems = mcpTabVisible ? navItems : navItems.filter(({ to }) => to !== '/mcp')
+
+  useEffect(() => {
+    if (!isTauri()) return
+
+    let unlisten: (() => void) | undefined
+    let active = true
+    void listen('navigate-settings', () => navigate('/settings')).then(dispose => {
+      if (active) unlisten = dispose
+      else dispose()
+    })
+    return () => {
+      active = false
+      unlisten?.()
+    }
+  }, [navigate])
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">

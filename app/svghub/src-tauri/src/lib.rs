@@ -7,7 +7,9 @@ use std::{
     sync::Mutex,
     time::Duration,
 };
-use tauri::Manager;
+use tauri::{Emitter, Manager};
+#[cfg(desktop)]
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 mod mcp;
 
 #[tauri::command]
@@ -249,6 +251,31 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
+            #[cfg(desktop)]
+            {
+                let settings = MenuItem::with_id(
+                    app,
+                    "settings",
+                    "设置…",
+                    true,
+                    Some("CmdOrCtrl+,"),
+                )?;
+                let separator = PredefinedMenuItem::separator(app)?;
+                let quit = PredefinedMenuItem::quit(app, Some("退出 SVG Hub"))?;
+                let app_menu = Submenu::with_items(
+                    app,
+                    "SVG Hub",
+                    true,
+                    &[&settings, &separator, &quit],
+                )?;
+                app.set_menu(Menu::with_items(app, &[&app_menu])?)?;
+                app.on_menu_event(|app, event| {
+                    if event.id() == "settings" {
+                        let _ = app.emit("navigate-settings", ());
+                    }
+                });
+            }
+
             if let Some(window) = app.get_webview_window("main") {
                 if let Some(monitor) = window.current_monitor()? {
                     let scale = monitor.scale_factor();
