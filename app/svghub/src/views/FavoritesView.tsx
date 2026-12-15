@@ -6,10 +6,6 @@ import SvgGrid from '../components/SvgGrid'
 import { useEffect } from 'react'
 
 export default function FavoritesView() {
-  return <SvgHubFavoritesView />
-}
-
-function SvgHubFavoritesView() {
   const { state, actions } = useFavoritesViewModel()
 
   const tabs = [
