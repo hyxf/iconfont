@@ -5,3 +5,4 @@ app/server/*.db
 node_modules
 dist
 node_modules
+app/svghub/public/icon-libraries/

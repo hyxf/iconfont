@@ -1,13 +1,14 @@
-import { Search, X } from 'lucide-react'
+import { LoaderCircle, Search, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react'
 
 interface Props {
   searchQuery: string
   onSearch: (query: string) => void
+  loading?: boolean
 }
 
-export default function PageHeader({ searchQuery, onSearch }: Props) {
+export default function PageHeader({ searchQuery, onSearch, loading = false }: Props) {
   const [localValue, setLocalValue] = useState(searchQuery)
   const [previousQuery, setPreviousQuery] = useState(searchQuery)
   const [searchSlot, setSearchSlot] = useState<HTMLElement | null>(null)
@@ -28,10 +29,18 @@ export default function PageHeader({ searchQuery, onSearch }: Props) {
       {searchSlot &&
         createPortal(
           <label className="flex h-9 w-full max-w-75 min-w-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
-            <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            {loading ? (
+              <LoaderCircle
+                className="h-4 w-4 shrink-0 animate-spin text-accent"
+                aria-hidden="true"
+              />
+            ) : (
+              <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            )}
             <input
               type="text"
               value={localValue}
+              aria-busy={loading}
               onChange={event => setLocalValue(event.target.value)}
               onKeyDown={event => {
                 if (event.key === 'Enter') submitSearch()

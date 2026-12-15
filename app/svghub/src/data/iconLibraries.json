@@ -1,0 +1,80 @@
+{
+  "lucide": {
+    "packageName": "lucide-static",
+    "name": "Lucide",
+    "defaultStyle": "outline",
+    "license": "ISC",
+    "styles": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "sourceDirectory": "icons",
+        "filenameSuffix": ""
+      }
+    ]
+  },
+  "tabler": {
+    "packageName": "@tabler/icons",
+    "name": "Tabler Icons",
+    "defaultStyle": "outline",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "sourceDirectory": "icons/outline",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "filled",
+        "label": "Filled",
+        "sourceDirectory": "icons/filled",
+        "filenameSuffix": ""
+      }
+    ]
+  },
+  "phosphor": {
+    "packageName": "@phosphor-icons/core",
+    "name": "Phosphor Icons",
+    "defaultStyle": "regular",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "thin",
+        "label": "Thin",
+        "sourceDirectory": "assets/thin",
+        "filenameSuffix": "-thin"
+      },
+      {
+        "id": "light",
+        "label": "Light",
+        "sourceDirectory": "assets/light",
+        "filenameSuffix": "-light"
+      },
+      {
+        "id": "regular",
+        "label": "Regular",
+        "sourceDirectory": "assets/regular",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "bold",
+        "label": "Bold",
+        "sourceDirectory": "assets/bold",
+        "filenameSuffix": "-bold"
+      },
+      {
+        "id": "fill",
+        "label": "Fill",
+        "sourceDirectory": "assets/fill",
+        "filenameSuffix": "-fill"
+      },
+      {
+        "id": "duotone",
+        "label": "Duotone",
+        "sourceDirectory": "assets/duotone",
+        "filenameSuffix": "-duotone"
+      }
+    ]
+  }
+}

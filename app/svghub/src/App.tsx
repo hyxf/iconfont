@@ -5,6 +5,7 @@ import FavoritesView from './views/FavoritesView'
 import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
 import McpView from './views/McpView'
+import IconLibraryView from './views/IconLibraryView'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useState } from 'react'
@@ -121,6 +122,9 @@ export default function App() {
 
           <Route path="settings" element={<SettingsView />} />
           <Route path="mcp" element={<McpView />} />
+          <Route path="libraries/lucide" element={<IconLibraryView libraryId="lucide" />} />
+          <Route path="libraries/tabler" element={<IconLibraryView libraryId="tabler" />} />
+          <Route path="libraries/phosphor" element={<IconLibraryView libraryId="phosphor" />} />
 
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/groups" replace />} />

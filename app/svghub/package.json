@@ -4,8 +4,8 @@
   "version": "0.1.5",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @svghub/shared build && vite",
-    "build": "pnpm --filter @svghub/shared build && tsc && vite build",
+    "dev": "node scripts/prepare-icon-libraries.mjs && pnpm --filter @svghub/shared build && vite",
+    "build": "node scripts/prepare-icon-libraries.mjs && pnpm --filter @svghub/shared build && tsc && vite build",
     "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" vite.config.ts",
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
     "preview": "vite preview",
@@ -32,6 +32,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "@tabler/icons": "^3.44.0",
     "@tauri-apps/cli": "^2",
     "@testing-library/react": "^16.3.3",
     "@types/better-sqlite3": "^7.6.13",
@@ -42,6 +44,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "better-sqlite3": "12.8.0",
     "jsdom": "^26.1.0",
+    "lucide-static": "^1.88.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"

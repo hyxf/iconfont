@@ -8,6 +8,9 @@ import { useMcpTabVisible } from '../utils/appSettings'
 const navItems = [
   { to: '/groups', label: '图标库' },
   { to: '/favorites', label: '收藏' },
+  { to: '/libraries/lucide', label: 'Lucide' },
+  { to: '/libraries/tabler', label: 'Tabler' },
+  { to: '/libraries/phosphor', label: 'Phosphor' },
   { to: '/mcp', label: 'MCP' },
   { to: '/settings', label: '设置' },
 ]

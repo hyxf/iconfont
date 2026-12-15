@@ -132,6 +132,42 @@ export function saveMcpSettings(settings: McpSettings): Promise<void> {
   })
 }
 
+export async function getIconLibraryFavorites(libraryId: string): Promise<string[]> {
+  await initializeSettings()
+  const store = await getSettingsStore()
+  const saved = await store.get<unknown>(`iconLibraryFavorites.${libraryId}`)
+  return Array.isArray(saved)
+    ? [...new Set(saved.filter((value): value is string => typeof value === 'string'))]
+    : []
+}
+
+export function setIconLibraryFavorite(
+  libraryId: string,
+  iconId: string,
+  favorite: boolean
+): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const key = `iconLibraryFavorites.${libraryId}`
+    const previous = await store.get<unknown>(key)
+    const saved = new Set(
+      Array.isArray(previous)
+        ? previous.filter((value): value is string => typeof value === 'string')
+        : []
+    )
+    if (favorite) saved.add(iconId)
+    else saved.delete(iconId)
+    await store.set(key, [...saved])
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete(key)
+      else await store.set(key, previous)
+      throw error
+    }
+  })
+}
+
 function enqueueWrite(write: () => Promise<void>): Promise<void> {
   const result = writes.then(write)
   writes = result.catch(() => {})

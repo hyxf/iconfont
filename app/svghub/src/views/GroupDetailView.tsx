@@ -17,7 +17,11 @@ export default function GroupDetailView() {
 
   return (
     <div className="flex flex-col h-full">
-      <PageHeader searchQuery={state.searchQuery} onSearch={actions.updateQuery} />
+      <PageHeader
+        searchQuery={state.searchQuery}
+        onSearch={actions.updateQuery}
+        loading={state.loading}
+      />
 
       <div className="border-b border-line bg-canvas">
         <div className="flex w-full items-center justify-between gap-4 px-4 py-2.5 sm:px-8">

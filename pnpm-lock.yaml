@@ -325,6 +325,12 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
+      '@phosphor-icons/core':
+        specifier: ^2.1.1
+        version: 2.1.1
+      '@tabler/icons':
+        specifier: ^3.44.0
+        version: 3.55.0
       '@tauri-apps/cli':
         specifier: ^2
         version: 2.13.0
@@ -355,6 +361,9 @@ importers:
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
+      lucide-static:
+        specifier: ^1.88.0
+        version: 1.88.0
       tsx:
         specifier: ^4.23.15
         version: 4.23.15

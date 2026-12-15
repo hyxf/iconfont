@@ -45,6 +45,10 @@ The official `@modelcontextprotocol/conformance` server scenarios `server-initia
 - SVG and PNG exports use a native save dialog; code copying uses the native clipboard plugin.
 - The header's “开机启动” checkbox controls the autostart plugin. It reads the operating system's current setting when the app opens.
 
+## Built-in icon libraries
+
+Lucide, Tabler Icons and Phosphor Icons are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
+
 Run `pnpm --filter svghub test` for the desktop query and React behavior tests. The pinned Rust plugins support the repository's current Rust 1.89 toolchain.
 
 ## macOS releases
