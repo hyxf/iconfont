@@ -1,5 +1,5 @@
 import definitions from '../data/iconLibraries.json'
-import { getIconLibraryFavorites, setIconLibraryFavorite } from '../utils/appSettings'
+import { getIconLibraryFavorites, setIconLibraryFavorite } from './libraryFavorites'
 
 export type IconLibraryId = keyof typeof definitions
 

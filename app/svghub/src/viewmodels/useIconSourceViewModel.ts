@@ -185,8 +185,13 @@ export function useIconSourceViewModel(source: IconSource) {
           )
           setRevision(current => current + 1)
         }
-      } catch {
-        addToast('图标收藏操作失败', 'error')
+      } catch (error) {
+        addToast(
+          typeof error === 'string' && error.includes('收藏文件正被其他进程使用')
+            ? error
+            : '图标收藏操作失败',
+          'error'
+        )
       } finally {
         pendingRef.current = false
         setPending(false)

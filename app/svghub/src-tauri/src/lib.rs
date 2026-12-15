@@ -7,9 +7,9 @@ use std::{
     sync::Mutex,
     time::Duration,
 };
-use tauri::{Emitter, Manager};
 #[cfg(desktop)]
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::{Emitter, Manager};
 mod mcp;
 
 #[tauri::command]
@@ -46,9 +46,200 @@ async fn mcp_stop(manager: tauri::State<'_, mcp::McpManager>) -> Result<(), Stri
 #[derive(Default)]
 struct DataDirectory(Mutex<Option<PathBuf>>);
 
+type LibraryFavorites = std::collections::BTreeMap<String, Vec<String>>;
+
+fn read_favorites(directory: &Path) -> Result<LibraryFavorites, String> {
+    match std::fs::read_to_string(directory.join("fav.json")) {
+        Ok(content) => {
+            serde_json::from_str(&content).map_err(|error| format!("无法解析 fav.json：{error}"))
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::read_dir(directory).map_err(|error| format!("数据目录不可用：{error}"))?;
+            Ok(Default::default())
+        }
+        Err(error) => Err(format!("无法读取 fav.json：{error}")),
+    }
+}
+
+#[tauri::command]
+async fn get_library_favorites(
+    state: tauri::State<'_, DataDirectory>,
+    library_id: String,
+) -> Result<Vec<String>, String> {
+    let directory = state
+        .0
+        .lock()
+        .map_err(|error| error.to_string())?
+        .clone()
+        .ok_or("数据目录尚未初始化")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        Ok(read_favorites(&directory)?
+            .remove(&library_id)
+            .unwrap_or_default())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn set_library_favorite(
+    state: tauri::State<'_, DataDirectory>,
+    library_id: String,
+    icon_id: String,
+    favorite: bool,
+) -> Result<(), String> {
+    let directory = state
+        .0
+        .lock()
+        .map_err(|error| error.to_string())?
+        .clone()
+        .ok_or("数据目录尚未初始化")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        update_library_favorite(&directory, library_id, icon_id, favorite)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+fn lock_favorites(file: &std::fs::File, timeout: Duration) -> Result<(), String> {
+    let started = std::time::Instant::now();
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(()),
+            Err(std::fs::TryLockError::WouldBlock) if started.elapsed() < timeout => {
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            Err(std::fs::TryLockError::WouldBlock) => {
+                return Err("收藏文件正被其他进程使用，请稍后重试".into());
+            }
+            Err(error) => return Err(format!("无法锁定收藏文件：{error}")),
+        }
+    }
+}
+
+fn update_library_favorite(
+    directory: &Path,
+    library_id: String,
+    icon_id: String,
+    favorite: bool,
+) -> Result<(), String> {
+    use std::io::Write;
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(directory.join(".fav.lock"))
+        .map_err(|error| format!("无法打开收藏锁文件：{error}"))?;
+    lock_favorites(&lock, Duration::from_secs(3))?;
+    let mut data = read_favorites(directory)?;
+    let icons = data.entry(library_id).or_default();
+    icons.retain(|id| id != &icon_id);
+    if favorite {
+        icons.push(icon_id);
+    }
+    let contents = serde_json::to_vec_pretty(&data).map_err(|error| error.to_string())?;
+    let temporary = directory.join(format!(".fav-{}.tmp", uuid::Uuid::new_v4()));
+    let result = (|| -> Result<(), String> {
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temporary)
+            .map_err(|error| error.to_string())?;
+        file.write_all(&contents)
+            .map_err(|error| error.to_string())?;
+        file.sync_all().map_err(|error| error.to_string())?;
+        std::fs::rename(&temporary, directory.join("fav.json"))
+            .map_err(|error| error.to_string())?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temporary);
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn favorite_lock_times_out_when_held() {
+        let directory = std::env::temp_dir().join(format!("svghub-lock-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&directory).unwrap();
+        let path = directory.join(".fav.lock");
+        let holder = std::fs::File::create(&path).unwrap();
+        holder.lock().unwrap();
+        let contender = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&path)
+            .unwrap();
+        let started = std::time::Instant::now();
+        let error = lock_favorites(&contender, Duration::from_millis(75)).unwrap_err();
+        assert!(error.contains("其他进程"));
+        assert!(started.elapsed() < Duration::from_secs(2));
+        drop(holder);
+        lock_favorites(&contender, Duration::from_millis(75)).unwrap();
+        drop(contender);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn missing_favorites_requires_an_available_directory() {
+        let path = std::env::temp_dir().join(format!("svghub-fav-{}", uuid::Uuid::new_v4()));
+        assert!(read_favorites(&path).is_err());
+        std::fs::create_dir(&path).unwrap();
+        assert!(read_favorites(&path).unwrap().is_empty());
+        std::fs::remove_dir(&path).unwrap();
+        assert!(read_favorites(&path).is_err());
+    }
+
+    #[test]
+    fn favorites_concurrent_worker() {
+        let Ok(directory) = std::env::var("SVGHUB_TEST_FAV_DIR") else {
+            return;
+        };
+        let worker = std::env::var("SVGHUB_TEST_FAV_WORKER").unwrap();
+        for index in 0..30 {
+            update_library_favorite(
+                Path::new(&directory),
+                "lucide".into(),
+                format!("{worker}-{index}"),
+                true,
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
+    fn favorites_updates_from_multiple_processes_are_preserved() {
+        let directory = std::env::temp_dir().join(format!("svghub-fav-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&directory).unwrap();
+        let executable = std::env::current_exe().unwrap();
+        let mut children: Vec<_> = (0..3)
+            .map(|index| {
+                std::process::Command::new(&executable)
+                    .args(["--exact", "tests::favorites_concurrent_worker"])
+                    .env("SVGHUB_TEST_FAV_DIR", &directory)
+                    .env("SVGHUB_TEST_FAV_WORKER", index.to_string())
+                    .spawn()
+                    .unwrap()
+            })
+            .collect();
+        for child in &mut children {
+            assert!(child.wait().unwrap().success());
+        }
+        let data = read_favorites(&directory).unwrap();
+        let ids = data.get("lucide").unwrap();
+        assert_eq!(ids.len(), 90);
+        for worker in 0..3 {
+            for index in 0..30 {
+                assert!(ids.contains(&format!("{worker}-{index}")));
+            }
+        }
+        std::fs::remove_dir_all(directory).unwrap();
+    }
 
     #[test]
     fn initializes_an_empty_database_without_overwriting_existing_data() {
@@ -253,21 +444,12 @@ pub fn run() {
         .setup(|app| {
             #[cfg(desktop)]
             {
-                let settings = MenuItem::with_id(
-                    app,
-                    "settings",
-                    "设置…",
-                    true,
-                    Some("CmdOrCtrl+,"),
-                )?;
+                let settings =
+                    MenuItem::with_id(app, "settings", "设置…", true, Some("CmdOrCtrl+,"))?;
                 let separator = PredefinedMenuItem::separator(app)?;
                 let quit = PredefinedMenuItem::quit(app, Some("退出 SVG Hub"))?;
-                let app_menu = Submenu::with_items(
-                    app,
-                    "SVG Hub",
-                    true,
-                    &[&settings, &separator, &quit],
-                )?;
+                let app_menu =
+                    Submenu::with_items(app, "SVG Hub", true, &[&settings, &separator, &quit])?;
                 app.set_menu(Menu::with_items(app, &[&app_menu])?)?;
                 app.on_menu_event(|app, event| {
                     if event.id() == "settings" {
@@ -313,6 +495,8 @@ pub fn run() {
             data_directory,
             validate_data_directory,
             read_svg,
+            get_library_favorites,
+            set_library_favorite,
             mcp_status,
             mcp_start,
             mcp_stop

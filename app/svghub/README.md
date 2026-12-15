@@ -11,6 +11,8 @@ pnpm --filter svghub tauri dev
 
 The desktop app defaults to `~/.svghub/icon.db` and `~/.svghub/svg/`. Choose a different data directory in Settings and reload the application to use its `icon.db` and `svg/`. Changing the directory does not move existing data. Choosing an empty directory creates a database there; an existing database must have a compatible SVG Hub schema. If a configured directory or its database becomes unavailable, the app reports an error instead of creating a replacement database.
 
+Third-party library favorites are stored in `fav.json` in the active data directory. Each directory has its own favorites; changing directories takes effect after reloading. Favorites previously saved in application settings are not imported. SVG Hub icon and group favorites remain in `icon.db`.
+
 Close the desktop app before importing because Spider replaces the database and SVG directory.
 
 Spider can continue importing downloaded data. **Exit the desktop app before importing**, and point `SVG_HOME` to the desktop data directory:

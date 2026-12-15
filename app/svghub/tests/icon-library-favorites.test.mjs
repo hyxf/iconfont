@@ -7,8 +7,22 @@ globalThis.window = dom.window
 globalThis.Event = dom.window.Event
 const values = new Map([['pageSizes', { groups: 16, icons: 36 }]])
 let releaseSave
+const favorites = new Map()
 window.__TAURI_INTERNALS__ = {
   async invoke(command, args) {
+    if (command === 'data_directory') return '/tmp/svghub-test'
+    if (command === 'get_library_favorites') return favorites.get(args.libraryId) ?? []
+    if (command === 'set_library_favorite') {
+      if (releaseSave)
+        await new Promise(resolve => {
+          releaseSave(resolve)
+        })
+      const ids = new Set(favorites.get(args.libraryId) ?? [])
+      if (args.favorite) ids.add(args.iconId)
+      else ids.delete(args.iconId)
+      favorites.set(args.libraryId, [...ids])
+      return
+    }
     if (command === 'plugin:store|load') return 1
     if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
     if (command === 'plugin:store|set') return void values.set(args.key, args.value)
