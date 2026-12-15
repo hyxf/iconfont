@@ -61,27 +61,35 @@ export async function listLibraryIcons(
   const catalog = await getIconLibraryCatalog()
   const library = catalog.find(item => item.id === libraryId)
   if (!library) throw new Error('图库不存在')
-  const style = library.styles.find(item => item.id === options.style)
-  if (!style) throw new Error('图标样式不存在')
+  const styles = options.favoritesOnly
+    ? library.styles
+    : library.styles.filter(item => item.id === options.style)
+  if (!styles.length) throw new Error('图标样式不存在')
 
   const favorites = new Set(await getIconLibraryFavorites(libraryId))
   const query = options.query.trim().toLowerCase()
-  const matching = style.icons.filter(name => {
-    const id = `${libraryId}:${style.id}:${name}`
-    return name.toLowerCase().includes(query) && (!options.favoritesOnly || favorites.has(id))
-  })
+  const matching = styles.flatMap(style =>
+    style.icons
+      .filter(name => {
+        const id = `${libraryId}:${style.id}:${name}`
+        return name.toLowerCase().includes(query) && (!options.favoritesOnly || favorites.has(id))
+      })
+      .map(name => ({ style, name }))
+  )
   const page = Number.isSafeInteger(options.page) && options.page > 0 ? options.page : 1
-  const items = matching.slice((page - 1) * options.pageSize, page * options.pageSize).map(name => {
-    const id = `${libraryId}:${style.id}:${name}`
-    return {
-      id,
-      name,
-      libraryId,
-      styleId: style.id,
-      styleLabel: style.label,
-      favorited: favorites.has(id),
-    }
-  })
+  const items = matching
+    .slice((page - 1) * options.pageSize, page * options.pageSize)
+    .map(({ style, name }) => {
+      const id = `${libraryId}:${style.id}:${name}`
+      return {
+        id,
+        name,
+        libraryId,
+        styleId: style.id,
+        styleLabel: style.label,
+        favorited: favorites.has(id),
+      }
+    })
   return { items, total: matching.length }
 }
 

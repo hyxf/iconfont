@@ -51,8 +51,10 @@ function IconLibraryContents({
             { key: '__favorites', label: '收藏' },
           ]}
           onChange={tab => {
-            if (tab === '__favorites') onSelectFavorites(true)
-            else {
+            if (tab === '__favorites') {
+              if (!favoritesOnly) actions.resetFavoritesPage()
+              onSelectFavorites(true)
+            } else {
               onSelectFavorites(false)
               actions.updateStyle(tab)
             }

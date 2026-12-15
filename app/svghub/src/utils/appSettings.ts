@@ -134,6 +134,7 @@ export function saveMcpSettings(settings: McpSettings): Promise<void> {
 
 export async function getIconLibraryFavorites(libraryId: string): Promise<string[]> {
   await initializeSettings()
+  await writes
   const store = await getSettingsStore()
   const saved = await store.get<unknown>(`iconLibraryFavorites.${libraryId}`)
   return Array.isArray(saved)

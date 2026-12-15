@@ -129,16 +129,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
           setTotal(current => Math.max(0, current - 1))
           const lastPage = Math.max(1, Math.ceil(Math.max(0, total - 1) / pageSizes.icons))
           if (page > lastPage) {
-            if (favoritesOnly) setFavoritesPage(lastPage)
-            else {
-              setParams(
-                previous => {
-                  previous.set('p', String(lastPage))
-                  return previous
-                },
-                { replace: true }
-              )
-            }
+            setFavoritesPage(lastPage)
           }
         } else {
           setItems(current =>
@@ -154,7 +145,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
         setFavoritePending(false)
       }
     },
-    [addToast, favoritesOnly, page, pageSizes.icons, setFavoritesPage, setParams, total]
+    [addToast, favoritesOnly, page, pageSizes.icons, setFavoritesPage, total]
   )
 
   const copyIcon = useCallback(
@@ -180,6 +171,13 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
 
   return {
     state: { query, page, style, loading, pageData, copiedId, favoritePending },
-    actions: { updateQuery, updatePage, updateStyle, toggleFavorite, copyIcon },
+    actions: {
+      updateQuery,
+      updatePage,
+      updateStyle,
+      toggleFavorite,
+      copyIcon,
+      resetFavoritesPage: () => setFavoritesPage(1),
+    },
   }
 }
