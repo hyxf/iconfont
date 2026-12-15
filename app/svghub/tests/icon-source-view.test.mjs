@@ -1,0 +1,187 @@
+import assert from 'node:assert/strict'
+import { test, afterEach } from 'node:test'
+import { JSDOM } from 'jsdom'
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
+for (const key of [
+  'window',
+  'document',
+  'navigator',
+  'HTMLElement',
+  'SVGElement',
+  'Element',
+  'Node',
+  'MutationObserver',
+]) {
+  Object.defineProperty(globalThis, key, {
+    value: dom.window[key],
+    configurable: true,
+    writable: true,
+  })
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+const React = await import('react')
+globalThis.React = React
+const { renderHook, act, waitFor, cleanup } = await import('@testing-library/react')
+const { MemoryRouter } = await import('react-router')
+const { useIconSourceViewModel } = await import('../src/viewmodels/useIconSourceViewModel.ts')
+afterEach(cleanup)
+
+test('shared controller uses the source for tabs, favorites and search', async () => {
+  const calls = []
+  const icon = {
+    id: 'i1',
+    name: 'heart',
+    favorited: false,
+    sourceLabel: 'sample',
+    readPreview: async () => '<svg/>',
+    readOriginal: async () => '<svg/>',
+  }
+  const source = {
+    id: 'sample',
+    name: 'Sample',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons(options) {
+      calls.push(options)
+      return {
+        items: options.favoritesOnly && !icon.favorited ? [] : [{ ...icon }],
+        total: options.favoritesOnly && !icon.favorited ? 0 : 1,
+      }
+    },
+    async setFavorite(_icon, favorite) {
+      icon.favorited = favorite
+    },
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.icons.length, 1))
+  await act(async () => view.result.current.actions.toggleFavorite('i1'))
+  assert.equal(view.result.current.state.icons[0].favorited, true)
+  await act(async () => view.result.current.actions.updateTab('__favorites'))
+  await waitFor(() => assert.equal(calls.at(-1).favoritesOnly, true))
+  assert.equal(view.result.current.state.icons[0].id, 'i1')
+  await act(async () => view.result.current.actions.updateQuery('heart'))
+  await waitFor(() => assert.equal(calls.at(-1).query, 'heart'))
+  assert.equal(view.result.current.state.page, 1)
+})
+
+test('group extension supplies group listing and favorite action', async () => {
+  let toggled = ''
+  const pages = []
+  const source = {
+    id: 'svghub',
+    name: '图标库',
+    styles: [],
+    async listIcons() {
+      return { items: [], total: 0 }
+    },
+    async setFavorite() {},
+    groups: {
+      async list(query, page) {
+        pages.push([query, page])
+        return { items: [{ id: 'g1', name: 'Group', count: 1, favorited: false }], total: 1 }
+      },
+      async toggleFavorite(id) {
+        toggled = id
+      },
+    },
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.groups.length, 1))
+  await act(async () => view.result.current.actions.updateTab('groups'))
+  assert.equal(view.result.current.state.tab, 'groups')
+  await act(async () => view.result.current.actions.toggleGroup('g1'))
+  assert.equal(toggled, 'g1')
+  assert.ok(pages.length >= 1)
+})
+
+test('favorite save invalidates an older list request and reloads the current query', async () => {
+  let favorite = false
+  let finishSave
+  let finishOldList
+  let reads = 0
+  const icon = () => ({
+    id: 'race',
+    name: 'race',
+    favorited: favorite,
+    sourceLabel: 'test',
+    readPreview: async () => '<svg/>',
+    readOriginal: async () => '<svg/>',
+  })
+  const source = {
+    id: 'race',
+    name: 'Race',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons() {
+      reads++
+      if (reads === 2)
+        return new Promise(resolve => {
+          finishOldList = () => resolve({ items: [{ ...icon(), favorited: false }], total: 1 })
+        })
+      return { items: [icon()], total: 1 }
+    },
+    async setFavorite(_icon, value) {
+      await new Promise(resolve => {
+        finishSave = resolve
+      })
+      favorite = value
+    },
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.icons.length, 1))
+  let save
+  act(() => {
+    save = view.result.current.actions.toggleFavorite('race')
+  })
+  await act(async () => view.result.current.actions.updateQuery('race'))
+  await waitFor(() => assert.ok(finishOldList))
+  await act(async () => {
+    finishSave()
+    await save
+  })
+  await waitFor(() => assert.ok(reads >= 3))
+  await act(async () => finishOldList())
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  assert.equal(view.result.current.state.icons[0].favorited, true)
+})
+
+test('cannot toggle stale icons while a different query is loading', async () => {
+  let finishList
+  let writes = 0
+  const icon = {
+    id: 'old',
+    name: 'old',
+    favorited: false,
+    sourceLabel: 'test',
+    readPreview: async () => '<svg/>',
+    readOriginal: async () => '<svg/>',
+  }
+  const source = {
+    id: 'stale',
+    name: 'Stale',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons({ query }) {
+      return query
+        ? new Promise(resolve => {
+            finishList = resolve
+          })
+        : { items: [icon], total: 1 }
+    },
+    async setFavorite() {
+      writes++
+    },
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.icons.length, 1))
+  await act(async () => view.result.current.actions.updateQuery('new'))
+  await waitFor(() => assert.ok(finishList))
+  await act(async () => view.result.current.actions.toggleFavorite('old'))
+  assert.equal(writes, 0)
+  await act(async () => finishList({ items: [], total: 0 }))
+})

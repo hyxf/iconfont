@@ -1,11 +1,10 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router'
 import MainLayout from './views/MainLayout'
-import GroupsView from './views/GroupsView'
-import FavoritesView from './views/FavoritesView'
+import IconSourceView from './views/IconSourceView'
+import { iconSources } from './api/iconSources'
 import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
 import McpView from './views/McpView'
-import IconLibraryView from './views/IconLibraryView'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useState } from 'react'
@@ -114,17 +113,32 @@ export default function App() {
           <Route index element={<Navigate to="/groups" replace />} />
 
           {/* 我的分组相关路径 */}
-          <Route path="groups" element={<GroupsView />} />
+          <Route
+            path="groups"
+            element={<IconSourceView key="svghub" source={iconSources.svghub} />}
+          />
           <Route path="groups/:groupId" element={<GroupDetailView />} />
 
           {/* 收藏夹路径 - 独立区分 */}
-          <Route path="favorites" element={<FavoritesView />} />
+          <Route
+            path="favorites"
+            element={<IconSourceView key="favorites" source={iconSources.favorites} />}
+          />
 
           <Route path="settings" element={<SettingsView />} />
           <Route path="mcp" element={<McpView />} />
-          <Route path="libraries/lucide" element={<IconLibraryView libraryId="lucide" />} />
-          <Route path="libraries/tabler" element={<IconLibraryView libraryId="tabler" />} />
-          <Route path="libraries/phosphor" element={<IconLibraryView libraryId="phosphor" />} />
+          <Route
+            path="libraries/lucide"
+            element={<IconSourceView key="lucide" source={iconSources.lucide} />}
+          />
+          <Route
+            path="libraries/tabler"
+            element={<IconSourceView key="tabler" source={iconSources.tabler} />}
+          />
+          <Route
+            path="libraries/phosphor"
+            element={<IconSourceView key="phosphor" source={iconSources.phosphor} />}
+          />
 
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/groups" replace />} />
