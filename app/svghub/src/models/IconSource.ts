@@ -1,6 +1,6 @@
 import type { SvgItem } from './AppModel'
 import type { LibraryIcon } from '../api/iconLibraries'
-import { getIconLibrary, readLibraryIcon } from '../api/iconLibraries'
+import { getIconLibrary, iconAssetUrl, readLibraryIcon } from '../api/iconLibraries'
 import { readSvg } from '../api/localFiles'
 
 /** The display and file operations required by the shared icon UI. */
@@ -10,6 +10,7 @@ export interface IconItem {
   favorited: boolean
   sourceLabel: string
   groupId?: string
+  previewUrl?: string
   readPreview: () => Promise<string>
   readOriginal: () => Promise<string>
 }
@@ -32,6 +33,7 @@ export function adaptLibraryIcon(icon: LibraryIcon): IconItem {
     name: icon.name,
     favorited: icon.favorited,
     sourceLabel: `${getIconLibrary(icon.libraryId)?.name ?? icon.libraryId} · ${icon.styleLabel}`,
+    previewUrl: iconAssetUrl(icon),
     readPreview: () => readLibraryIcon(icon),
     readOriginal: () => readLibraryIcon(icon),
   }

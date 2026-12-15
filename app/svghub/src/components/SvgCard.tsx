@@ -32,6 +32,7 @@ export default function SvgCard({
   const { readPreview } = svg
 
   useEffect(() => {
+    if (svg.previewUrl) return
     let active = true
     let objectUrl: string | undefined
     setPreviewFailed(false)
@@ -53,7 +54,7 @@ export default function SvgCard({
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [readPreview])
+  }, [readPreview, svg.previewUrl])
 
   const downloadOriginal = async () => {
     setDownloading(true)
@@ -92,11 +93,12 @@ export default function SvgCard({
           onDoubleClick={() => setShowDownload(true)}
           title="双击编辑 SVG"
         >
-          {previewUrl && (
+          {(svg.previewUrl || previewUrl) && !previewFailed && (
             <img
-              src={previewUrl}
+              src={svg.previewUrl || previewUrl}
               alt={svg.name}
               loading="lazy"
+              onError={() => setPreviewFailed(true)}
               className="absolute inset-0 h-full w-full object-contain p-5"
             />
           )}
