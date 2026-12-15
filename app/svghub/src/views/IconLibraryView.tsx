@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import IconPageLayout from '../components/IconPageLayout'
 import Tabs from '../components/Tabs'
-import IconLibraryCard from '../components/IconLibraryCard'
+import IconGrid from '../components/IconGrid'
+import { adaptLibraryIcon } from '../models/IconSource'
 import { getIconLibrary } from '../api/iconLibraries'
 import type { IconLibraryId } from '../api/iconLibraries'
 import { useIconLibraryViewModel } from '../viewmodels/useIconLibraryViewModel'
@@ -32,6 +33,7 @@ function IconLibraryContents({
 }) {
   const definition = getIconLibrary(libraryId)!
   const { state, actions } = useIconLibraryViewModel(libraryId, favoritesOnly)
+  const icons = useMemo(() => state.pageData.items.map(adaptLibraryIcon), [state.pageData.items])
 
   return (
     <IconPageLayout
@@ -67,20 +69,20 @@ function IconLibraryContents({
               : '未找到匹配的图标'}
         </div>
       ) : (
-        <div className="svg-grid mb-8">
-          {state.pageData.items.map(icon => (
-            <IconLibraryCard
-              key={icon.id}
-              icon={icon}
-              query={state.query}
-              copied={state.copiedId === icon.id}
-              favoritePending={state.favoritePending}
-              onToggleFavorite={icon => void actions.toggleFavorite(icon)}
-              onCopy={icon => void actions.copyIcon(icon)}
-              onDownload={icon => void actions.downloadIcon(icon)}
-            />
-          ))}
-        </div>
+        <IconGrid
+          icons={icons}
+          query={state.query}
+          copiedId={state.copiedId}
+          favoritePending={state.favoritePending}
+          onToggleFavorite={id => {
+            const icon = state.pageData.items.find(item => item.id === id)
+            if (icon) void actions.toggleFavorite(icon)
+          }}
+          onCopy={id => {
+            const icon = state.pageData.items.find(item => item.id === id)
+            if (icon) void actions.copyIcon(icon)
+          }}
+        />
       )}
     </IconPageLayout>
   )

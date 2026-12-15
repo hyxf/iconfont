@@ -1,20 +1,18 @@
 import { Check, Copy, Download, Pencil, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { SvgItem } from '../models/AppModel'
+import type { IconItem } from '../models/IconSource'
 import { useAppStore } from '../stores/useAppStore'
 import { prepareSvg } from '../utils/svgExport'
-import { readSvg, saveBlob } from '../api/localFiles'
+import { saveBlob } from '../api/localFiles'
 import HighlightedText from './HighlightedText'
 import IconDownloadDialog from './IconDownloadDialog'
 
 interface Props {
-  svg: SvgItem
+  svg: IconItem
   isCopied: boolean
   onToggleFav: (id: string) => void
-  onCopy: (id: string, code: string) => void
+  onCopy: (id: string) => void
   searchQuery?: string
-  assetUrl?: string
-  sourceLabel?: string
   favoritePending?: boolean
 }
 
@@ -24,8 +22,6 @@ export default function SvgCard({
   onToggleFav,
   onCopy,
   searchQuery = '',
-  assetUrl,
-  sourceLabel,
   favoritePending,
 }: Props) {
   const [showDownload, setShowDownload] = useState(false)
@@ -33,19 +29,13 @@ export default function SvgCard({
   const [previewUrl, setPreviewUrl] = useState<string>()
   const [previewFailed, setPreviewFailed] = useState(false)
   const addToast = useAppStore(state => state.addToast)
+  const { readPreview } = svg
 
   useEffect(() => {
     let active = true
     let objectUrl: string | undefined
     setPreviewFailed(false)
-    void (
-      assetUrl
-        ? fetch(assetUrl).then(response => {
-            if (!response.ok) throw new Error('无法读取 SVG')
-            return response.text()
-          })
-        : readSvg(svg.showSvgPath)
-    )
+    void readPreview()
       .then(content => {
         if (!active) return
         objectUrl = URL.createObjectURL(
@@ -63,17 +53,12 @@ export default function SvgCard({
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [assetUrl, svg.showSvgPath])
+  }, [readPreview])
 
   const downloadOriginal = async () => {
     setDownloading(true)
     try {
-      const content = assetUrl
-        ? await fetch(assetUrl).then(response => {
-            if (!response.ok) throw new Error('无法读取 SVG')
-            return response.text()
-          })
-        : await readSvg(svg.originSvgPath)
+      const content = await svg.readOriginal()
       const filename = svg.name.toLowerCase().endsWith('.svg') ? svg.name : `${svg.name}.svg`
       if (await saveBlob(new Blob([content], { type: 'image/svg+xml' }), filename)) {
         addToast('已保存原始 SVG', 'success')
@@ -142,7 +127,7 @@ export default function SvgCard({
             </button>
             <button
               type="button"
-              onClick={() => onCopy(svg.id, svg.showSvgPath)}
+              onClick={() => onCopy(svg.id)}
               aria-label={isCopied ? '已复制 SVG 代码' : '复制 SVG 代码'}
               title={isCopied ? '已复制' : '复制 SVG 代码'}
               className={`flex h-6 w-6 items-center justify-center rounded transition-colors hover:bg-canvas ${isCopied ? 'text-accent' : 'text-ink-muted hover:text-accent'}`}
@@ -167,8 +152,6 @@ export default function SvgCard({
           svg={svg}
           onClose={() => setShowDownload(false)}
           onToggleFavorite={onToggleFav}
-          assetUrl={assetUrl}
-          sourceLabel={sourceLabel}
         />
       )}
     </>

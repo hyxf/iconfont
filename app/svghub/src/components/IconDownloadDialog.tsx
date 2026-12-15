@@ -12,17 +12,15 @@ import {
   Star,
   X,
 } from 'lucide-react'
-import type { SvgItem } from '../models/AppModel'
+import type { IconItem } from '../models/IconSource'
 import { useAppStore } from '../stores/useAppStore'
 import { listSvgColors, prepareSvg, svgToPng } from '../utils/svgExport'
-import { copySvgText, readSvg, saveBlob } from '../api/localFiles'
+import { copySvgText, saveBlob } from '../api/localFiles'
 
 interface Props {
-  svg: SvgItem
+  svg: IconItem
   onClose: () => void
   onToggleFavorite: (id: string) => void
-  assetUrl?: string
-  sourceLabel?: string
 }
 
 const palette = [
@@ -39,29 +37,17 @@ const palette = [
 const sizes = [64, 128, 256, 512, 1024]
 const defaultExportSize = 256
 
-export default function IconDownloadDialog({
-  svg,
-  onClose,
-  onToggleFavorite,
-  assetUrl,
-  sourceLabel,
-}: Props) {
+export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: Props) {
   const navigate = useNavigate()
   const addToast = useAppStore(state => state.addToast)
   const [source, setSource] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
+  const { readOriginal } = svg
   useEffect(() => {
     let active = true
     setSource(null)
     setLoadError(false)
-    void (
-      assetUrl
-        ? fetch(assetUrl).then(response => {
-            if (!response.ok) throw new Error('无法读取 SVG')
-            return response.text()
-          })
-        : readSvg(svg.originSvgPath)
-    )
+    void readOriginal()
       .then(content => {
         if (active) setSource(content)
       })
@@ -71,7 +57,7 @@ export default function IconDownloadDialog({
     return () => {
       active = false
     }
-  }, [assetUrl, svg.originSvgPath])
+  }, [readOriginal])
   const originalColors = useMemo(() => {
     try {
       return source ? listSvgColors(source) : ['currentColor']
@@ -84,7 +70,7 @@ export default function IconDownloadDialog({
   const [colors, setColors] = useState<Record<string, string>>({})
   const [size, setSize] = useState(defaultExportSize)
   const [copied, setCopied] = useState(false)
-  const filename = svg.name.replace(/\.svg$/i, '') || `icon-${svg.sourceId}`
+  const filename = svg.name.replace(/\.svg$/i, '') || `icon-${svg.id}`
   const previewColor = (color: string) =>
     colors[color] ?? (color === 'currentColor' ? '#454743' : color)
   const selectedColorDisplay = selectedColor ? previewColor(selectedColor) : '未选择'
@@ -178,20 +164,20 @@ export default function IconDownloadDialog({
             <h2 id="icon-download-title" className="truncate text-lg font-semibold">
               {filename}
             </h2>
-            {assetUrl ? (
-              <span className="mt-0.5 block text-xs text-ink-muted">{sourceLabel}</span>
+            {!svg.groupId ? (
+              <span className="mt-0.5 block text-xs text-ink-muted">{svg.sourceLabel}</span>
             ) : (
               <button
                 type="button"
                 onClick={() => {
                   onClose()
-                  void navigate(`/groups/${svg.collectionSourceId}`)
+                  void navigate(`/groups/${svg.groupId}`)
                 }}
                 className="mt-0.5 flex max-w-full items-center gap-1.5 truncate text-xs text-ink-muted transition-colors hover:text-accent"
                 title="打开分组图标列表"
               >
                 <Folder className="h-3.5 w-3.5 shrink-0" />
-                {svg.groupName || `分组 ${svg.collectionSourceId}`}
+                {svg.sourceLabel}
               </button>
             )}
           </div>

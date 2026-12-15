@@ -7,7 +7,7 @@ import {
   readLibraryIcon,
   saveLibraryIconFavorite,
 } from '../api/iconLibraries'
-import { copySvgText, saveBlob } from '../api/localFiles'
+import { copySvgText } from '../api/localFiles'
 import type { LibraryIcon, IconLibraryId } from '../api/iconLibraries'
 import { usePageSizes } from '../utils/appSettings'
 
@@ -71,6 +71,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
 
   const updateQuery = useCallback(
     (next: string) => {
+      setFavoritesPage(1)
       setParams(
         previous => {
           if (next) previous.set('q', next)
@@ -81,7 +82,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
         { replace: true }
       )
     },
-    [setParams]
+    [setFavoritesPage, setParams]
   )
 
   const updatePage = useCallback(
@@ -171,18 +172,6 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
     [addToast]
   )
 
-  const downloadIcon = useCallback(
-    async (icon: LibraryIcon) => {
-      try {
-        const content = await readLibraryIcon(icon)
-        await saveBlob(new Blob([content], { type: 'image/svg+xml' }), `${icon.name}.svg`)
-      } catch {
-        addToast('SVG 下载失败', 'error')
-      }
-    },
-    [addToast]
-  )
-
   const totalPages = Math.ceil(total / pageSizes.icons)
   const pageData = useMemo(
     () => ({ items, total, totalPages, safePage: page }),
@@ -191,6 +180,6 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
 
   return {
     state: { query, page, style, loading, pageData, copiedId, favoritePending },
-    actions: { updateQuery, updatePage, updateStyle, toggleFavorite, copyIcon, downloadIcon },
+    actions: { updateQuery, updatePage, updateStyle, toggleFavorite, copyIcon },
   }
 }

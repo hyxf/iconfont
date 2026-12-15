@@ -1,5 +1,7 @@
 import type { SvgItem } from '../models/AppModel'
-import SvgCard from './SvgCard'
+import IconGrid from './IconGrid'
+import { useMemo } from 'react'
+import { adaptSvgIcon } from '../models/IconSource'
 
 interface Props {
   svgs: SvgItem[]
@@ -10,26 +12,17 @@ interface Props {
 }
 
 export default function SvgGrid({ svgs, query, copiedId, onToggleFavorite, onCopy }: Props) {
-  if (svgs.length === 0) {
-    return (
-      <div className="flex flex-1 items-center justify-center text-sm text-ink-muted">
-        未找到匹配的图标
-      </div>
-    )
-  }
-
+  const icons = useMemo(() => svgs.map(adaptSvgIcon), [svgs])
   return (
-    <div className="svg-grid mb-8">
-      {svgs.map(svg => (
-        <SvgCard
-          key={svg.id}
-          svg={svg}
-          isCopied={copiedId === svg.id}
-          onToggleFav={onToggleFavorite}
-          onCopy={onCopy}
-          searchQuery={query}
-        />
-      ))}
-    </div>
+    <IconGrid
+      icons={icons}
+      query={query}
+      copiedId={copiedId}
+      onToggleFavorite={onToggleFavorite}
+      onCopy={id => {
+        const svg = svgs.find(item => item.id === id)
+        if (svg) onCopy(id, svg.showSvgPath)
+      }}
+    />
   )
 }
