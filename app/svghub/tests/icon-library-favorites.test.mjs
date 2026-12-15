@@ -50,7 +50,8 @@ globalThis.fetch = async () => ({
     },
   ],
 })
-const { listLibraryIcons, saveLibraryIconFavorite } = await import('../src/api/iconLibraries.ts')
+const { listLibraryIcons, saveLibraryIconFavorite, getLibraryTabCounts } =
+  await import('../src/api/iconLibraries.ts')
 
 test('favorite listing waits for saving and includes every style', async () => {
   const heart = {
@@ -86,4 +87,12 @@ test('favorite listing waits for saving and includes every style', async () => {
   assert.equal(result.total, 1)
   assert.equal(result.items[0].id, heart.id)
   assert.equal(result.items[0].favorited, true)
+  assert.deepEqual(await getLibraryTabCounts('tabler', ''), {
+    styles: { outline: 1, filled: 1 },
+    favorites: 1,
+  })
+  assert.deepEqual(await getLibraryTabCounts('tabler', 'heart'), {
+    styles: { outline: 0, filled: 1 },
+    favorites: 1,
+  })
 })

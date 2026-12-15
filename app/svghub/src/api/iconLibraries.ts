@@ -48,6 +48,26 @@ export async function getIconLibraryCatalog(): Promise<IconLibraryCatalogItem[]>
   return catalogPromise
 }
 
+export async function getLibraryTabCounts(libraryId: IconLibraryId, search: string) {
+  const catalog = await getIconLibraryCatalog()
+  const library = catalog.find(item => item.id === libraryId)
+  if (!library) throw new Error('图库不存在')
+  const favorites = new Set(await getIconLibraryFavorites(libraryId))
+  const query = search.trim().toLowerCase()
+  const styles: Record<string, number> = {}
+  let favoriteCount = 0
+  for (const style of library.styles) {
+    let count = 0
+    for (const name of style.icons) {
+      if (!name.toLowerCase().includes(query)) continue
+      count++
+      if (favorites.has(`${libraryId}:${style.id}:${name}`)) favoriteCount++
+    }
+    styles[style.id] = count
+  }
+  return { styles, favorites: favoriteCount }
+}
+
 export async function listLibraryIcons(
   libraryId: IconLibraryId,
   options: {

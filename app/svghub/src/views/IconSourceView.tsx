@@ -14,6 +14,7 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       query={state.query}
       onSearch={actions.updateQuery}
       loading={state.loading}
+      searchLoading={state.searchLoading}
       page={state.page}
       totalPages={state.totalPages}
       onPageChange={actions.updatePage}

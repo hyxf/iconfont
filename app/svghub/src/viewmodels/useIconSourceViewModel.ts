@@ -34,10 +34,15 @@ export function useIconSourceViewModel(source: IconSource) {
   const [iconTotal, setIconTotal] = useState(0)
   const [svgTotal, setSvgTotal] = useState(0)
   const [allTotal, setAllTotal] = useState<number | undefined>()
+  const [libraryCounts, setLibraryCounts] = useState<{
+    styles: Record<string, number>
+    favorites: number
+  }>()
   const [groups, setGroups] = useState<SvgGroup[]>([])
   const [groupTotal, setGroupTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
   const loadedKeyRef = useRef<string | null>(null)
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -81,12 +86,14 @@ export function useIconSourceViewModel(source: IconSource) {
       tab === 'all' && allResult ? allResult : source.listIcons(listOptions),
       source.groups?.list(query, isGroups ? page : 1),
       allResult?.catch(() => undefined),
+      source.getTabCounts?.(query),
     ])
-      .then(([iconResult, groupResult, allResult]) => {
+      .then(([iconResult, groupResult, allResult, tabCounts]) => {
         if (!active || version !== requestVersion.current) return
         setIcons(iconResult.items)
         setIconTotal(iconResult.total)
         setAllTotal(allResult?.total)
+        setLibraryCounts(tabCounts)
         setSvgTotal(
           'svgTotal' in iconResult && typeof iconResult.svgTotal === 'number'
             ? iconResult.svgTotal
@@ -96,6 +103,7 @@ export function useIconSourceViewModel(source: IconSource) {
         setGroupTotal(groupResult?.total ?? 0)
         loadedKeyRef.current = currentKey
         setLoadedKey(currentKey)
+        setLoadedQuery(query)
         setErrorKey(null)
       })
       .catch(() => {
@@ -192,6 +200,16 @@ export function useIconSourceViewModel(source: IconSource) {
           setRevision(current => current + 1)
           return
         }
+        if (!source.groups) {
+          setLibraryCounts(current =>
+            current
+              ? {
+                  ...current,
+                  favorites: Math.max(0, current.favorites + (icon.favorited ? -1 : 1)),
+                }
+              : current
+          )
+        }
         if ((favorites || source.id === 'favorites') && icon.favorited) {
           setIcons(current => current.filter(item => item.id !== id))
           setIconTotal(current => Math.max(0, current - 1))
@@ -242,6 +260,7 @@ export function useIconSourceViewModel(source: IconSource) {
       setIconTotal,
       setSvgTotal,
       setAllTotal,
+      setLibraryCounts,
     ]
   )
   const toggleGroup = useCallback(
@@ -281,8 +300,12 @@ export function useIconSourceViewModel(source: IconSource) {
         { key: 'groups', label: '分组', count: groupTotal },
       ]
     : [
-        ...source.styles.map(style => ({ key: style.id, label: style.label })),
-        { key: FAVORITES, label: '收藏' },
+        ...source.styles.map(style => ({
+          key: style.id,
+          label: style.label,
+          count: libraryCounts?.styles[style.id],
+        })),
+        { key: FAVORITES, label: '收藏', count: libraryCounts?.favorites },
       ]
   return {
     state: {
@@ -295,6 +318,7 @@ export function useIconSourceViewModel(source: IconSource) {
       total,
       totalPages: Math.ceil(total / pageSize),
       loading: listLoading,
+      searchLoading: listLoading && (loadedQuery === null || loadedQuery !== query),
       error: listError,
       copiedId,
       pending,

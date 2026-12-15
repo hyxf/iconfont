@@ -208,6 +208,9 @@ test('failed refresh after favorite save preserves the confirmed state', async (
       if (++calls > 1) throw new Error('offline')
       return { items: [icon], total: 1 }
     },
+    async getTabCounts() {
+      return { styles: { outline: 1 }, favorites: 0 }
+    },
     async setFavorite() {},
   }
   const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
@@ -216,6 +219,7 @@ test('failed refresh after favorite save preserves the confirmed state', async (
   await act(async () => view.result.current.actions.toggleFavorite('saved'))
   await waitFor(() => assert.ok(calls > 1 && !view.result.current.state.loading))
   assert.equal(view.result.current.state.icons[0].favorited, true)
+  assert.equal(view.result.current.state.tabs.find(tab => tab.key === '__favorites').count, 1)
   assert.equal(view.result.current.state.total, 1)
   assert.equal(view.result.current.state.error, false)
 })
@@ -280,4 +284,47 @@ test('All count stays visible on icon and group tabs', async () => {
       source.listIcons = originals[index]
     })
   }
+})
+
+test('favorite refresh keeps the search indicator stable while a new search shows loading', async () => {
+  let finishRefresh
+  let saved = false
+  const icon = {
+    id: 'one',
+    name: 'one',
+    favorited: false,
+    sourceLabel: 'test',
+    readPreview: async () => '<svg/>',
+    readOriginal: async () => '<svg/>',
+  }
+  const source = {
+    id: 'indicator',
+    name: 'Indicator',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons({ query }) {
+      if (saved || query)
+        return new Promise(resolve => {
+          finishRefresh = () => resolve({ items: [{ ...icon, favorited: saved }], total: 1 })
+        })
+      return { items: [icon], total: 1 }
+    },
+    async setFavorite() {
+      saved = true
+    },
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  await act(async () => view.result.current.actions.toggleFavorite('one'))
+  await waitFor(() => assert.ok(finishRefresh))
+  assert.equal(view.result.current.state.loading, true)
+  assert.equal(view.result.current.state.searchLoading, false)
+  await act(async () => finishRefresh())
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  finishRefresh = undefined
+  await act(async () => view.result.current.actions.updateQuery('new'))
+  await waitFor(() => assert.ok(finishRefresh))
+  assert.equal(view.result.current.state.searchLoading, true)
+  await act(async () => finishRefresh())
 })

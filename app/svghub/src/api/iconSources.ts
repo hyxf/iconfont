@@ -1,5 +1,10 @@
 import { SvgApi } from './index'
-import { getIconLibrary, listLibraryIcons, saveLibraryIconFavorite } from './iconLibraries'
+import {
+  getIconLibrary,
+  getLibraryTabCounts,
+  listLibraryIcons,
+  saveLibraryIconFavorite,
+} from './iconLibraries'
 import type { IconLibraryId, LibraryIcon } from './iconLibraries'
 import { adaptLibraryIcon, adaptSvgIcon } from '../adapters/iconItems'
 import type { IconItem } from '../models/IconSource'
@@ -19,6 +24,7 @@ export interface IconSource {
   name: string
   styles: ReadonlyArray<{ id: string; label: string }>
   defaultStyle?: string
+  getTabCounts?(query: string): Promise<{ styles: Record<string, number>; favorites: number }>
   listIcons(query: IconSourceQuery): Promise<{ items: IconItem[]; total: number }>
   setFavorite(icon: IconItem, favorite: boolean): Promise<void>
   groups?: {
@@ -62,6 +68,7 @@ function librarySource(id: IconLibraryId): IconSource {
     name: definition.name,
     styles: definition.styles,
     defaultStyle: definition.defaultStyle,
+    getTabCounts: query => getLibraryTabCounts(id, query),
     async listIcons(options) {
       const result = await listLibraryIcons(id, {
         ...options,
