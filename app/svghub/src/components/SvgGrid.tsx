@@ -1,7 +1,7 @@
 import type { SvgItem } from '../models/AppModel'
 import IconGrid from './IconGrid'
 import { useMemo } from 'react'
-import { adaptSvgIcon } from '../models/IconSource'
+import { adaptSvgIcon } from '../adapters/iconItems'
 
 interface Props {
   svgs: SvgItem[]

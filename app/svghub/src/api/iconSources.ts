@@ -1,7 +1,7 @@
 import { SvgApi } from './index'
 import { getIconLibrary, listLibraryIcons, saveLibraryIconFavorite } from './iconLibraries'
 import type { IconLibraryId, LibraryIcon } from './iconLibraries'
-import { adaptLibraryIcon, adaptSvgIcon } from '../models/IconSource'
+import { adaptLibraryIcon, adaptSvgIcon } from '../adapters/iconItems'
 import type { IconItem } from '../models/IconSource'
 import type { SvgGroup } from '../models/AppModel'
 import { LogicProcessor } from '../utils/logicProcessor'
