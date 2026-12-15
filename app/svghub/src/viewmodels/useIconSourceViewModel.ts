@@ -32,6 +32,7 @@ export function useIconSourceViewModel(source: IconSource) {
   const page = favorites ? favoritesPage : urlPage
   const [icons, setIcons] = useState<IconItem[]>([])
   const [iconTotal, setIconTotal] = useState(0)
+  const [unavailableSources, setUnavailableSources] = useState<string[]>([])
   const [svgTotal, setSvgTotal] = useState(0)
   const [allTotal, setAllTotal] = useState<number | undefined>()
   const [libraryCounts, setLibraryCounts] = useState<{
@@ -49,6 +50,7 @@ export function useIconSourceViewModel(source: IconSource) {
   const [pending, setPending] = useState(false)
   const pendingRef = useRef(false)
   const requestVersion = useRef(0)
+  const excludedCatalogSources = useRef<string[]>([])
   const copyTimeout = useRef<number | undefined>(undefined)
   const [revision, setRevision] = useState(0)
   const currentKey = JSON.stringify([
@@ -77,6 +79,7 @@ export function useIconSourceViewModel(source: IconSource) {
       pageSize: sizes.icons,
       style: initialTab,
       favoritesOnly: favorites,
+      excludedSourceIds: source.id === 'catalog' ? excludedCatalogSources.current : undefined,
     }
     const allResult =
       source.id === 'favorites'
@@ -90,7 +93,24 @@ export function useIconSourceViewModel(source: IconSource) {
     ])
       .then(([iconResult, groupResult, allResult, tabCounts]) => {
         if (!active || version !== requestVersion.current) return
+        if (source.id === 'catalog' && 'unavailableSourceIds' in iconResult) {
+          excludedCatalogSources.current = iconResult.unavailableSourceIds ?? []
+        }
+        const lastPage = Math.max(1, Math.ceil(iconResult.total / sizes.icons))
+        if (source.id === 'catalog' && page > lastPage) {
+          setParams(
+            previous => {
+              previous.set('p', String(lastPage))
+              return previous
+            },
+            { replace: true }
+          )
+          return
+        }
         setIcons(iconResult.items)
+        setUnavailableSources(
+          'unavailableSources' in iconResult ? (iconResult.unavailableSources ?? []) : []
+        )
         setIconTotal(iconResult.total)
         setAllTotal(allResult?.total)
         setLibraryCounts(tabCounts)
@@ -131,6 +151,7 @@ export function useIconSourceViewModel(source: IconSource) {
     revision,
     addToast,
     currentKey,
+    setParams,
   ])
 
   const updateQuery = useCallback(
@@ -293,20 +314,23 @@ export function useIconSourceViewModel(source: IconSource) {
   )
   const total = tab === 'groups' ? groupTotal : iconTotal
   const pageSize = tab === 'groups' ? sizes.groups : sizes.icons
-  const tabs = source.groups
-    ? [
-        ...(source.id === 'favorites' ? [{ key: 'all', label: 'All', count: allTotal }] : []),
-        { key: 'svgs', label: '图标', count: svgTotal },
-        { key: 'groups', label: '分组', count: groupTotal },
-      ]
-    : [
-        ...source.styles.map(style => ({
-          key: style.id,
-          label: style.label,
-          count: libraryCounts?.styles[style.id],
-        })),
-        { key: FAVORITES, label: '收藏', count: libraryCounts?.favorites },
-      ]
+  const tabs =
+    source.id === 'catalog'
+      ? []
+      : source.groups
+        ? [
+            ...(source.id === 'favorites' ? [{ key: 'all', label: 'All', count: allTotal }] : []),
+            { key: 'svgs', label: '图标', count: svgTotal },
+            { key: 'groups', label: '分组', count: groupTotal },
+          ]
+        : [
+            ...source.styles.map(style => ({
+              key: style.id,
+              label: style.label,
+              count: libraryCounts?.styles[style.id],
+            })),
+            { key: FAVORITES, label: '收藏', count: libraryCounts?.favorites },
+          ]
   return {
     state: {
       query,
@@ -314,6 +338,7 @@ export function useIconSourceViewModel(source: IconSource) {
       tab,
       tabs,
       icons,
+      unavailableSources,
       groups,
       total,
       totalPages: Math.ceil(total / pageSize),
@@ -331,6 +356,8 @@ export function useIconSourceViewModel(source: IconSource) {
       toggleGroup,
       copy,
       retry: () => {
+        requestVersion.current++
+        if (source.id === 'catalog') excludedCatalogSources.current = []
         setLoading(true)
         setRevision(current => current + 1)
       },

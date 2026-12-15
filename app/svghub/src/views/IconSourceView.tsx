@@ -18,8 +18,27 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       page={state.page}
       totalPages={state.totalPages}
       onPageChange={actions.updatePage}
-      tabs={<Tabs activeTab={state.tab} tabs={state.tabs} onChange={actions.updateTab} />}
+      tabs={
+        state.tabs.length > 0 ? (
+          <Tabs activeTab={state.tab} tabs={state.tabs} onChange={actions.updateTab} />
+        ) : null
+      }
     >
+      {state.unavailableSources.length > 0 && !state.error && (
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink-muted"
+        >
+          <span>{state.unavailableSources.join('、')} 加载失败，当前仅显示可用图库。</span>
+          <button
+            type="button"
+            onClick={actions.retry}
+            className="shrink-0 text-accent hover:underline"
+          >
+            重试
+          </button>
+        </div>
+      )}
       {state.error ? (
         <div
           role="alert"
@@ -45,7 +64,7 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       ) : (
         <IconGrid
           icons={state.icons}
-          showSource={source.id === 'favorites' && state.tab === 'all'}
+          showSource={source.id === 'catalog' || (source.id === 'favorites' && state.tab === 'all')}
           query={state.query}
           copiedId={state.copiedId}
           favoritePending={state.pending || state.loading}

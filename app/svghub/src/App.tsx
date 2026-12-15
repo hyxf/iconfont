@@ -1,7 +1,7 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router'
 import MainLayout from './views/MainLayout'
 import IconSourceView from './views/IconSourceView'
-import { iconSources } from './api/iconSources'
+import { catalogSource, iconSources } from './api/iconSources'
 import GroupDetailView from './views/GroupDetailView'
 import SettingsView from './views/SettingsView'
 import McpView from './views/McpView'
@@ -109,8 +109,9 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<MainLayout />}>
-          {/* 默认跳转到 /groups */}
-          <Route index element={<Navigate to="/groups" replace />} />
+          {/* 默认显示所有图库图标 */}
+          <Route index element={<Navigate to="/catalog" replace />} />
+          <Route path="catalog" element={<IconSourceView key="catalog" source={catalogSource} />} />
 
           {/* 我的分组相关路径 */}
           <Route
@@ -141,7 +142,7 @@ export default function App() {
           />
 
           {/* 兜底跳转 */}
-          <Route path="*" element={<Navigate to="/groups" replace />} />
+          <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>
       </Routes>
     </HashRouter>

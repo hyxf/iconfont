@@ -328,3 +328,53 @@ test('favorite refresh keeps the search indicator stable while a new search show
   assert.equal(view.result.current.state.searchLoading, true)
   await act(async () => finishRefresh())
 })
+
+test('catalog keeps a failed source excluded after page fallback until retry', async () => {
+  const { listCatalogIcons } = await import('../src/api/iconSources.ts')
+  let broken = true
+  const makeSource = (id, count) => ({
+    id,
+    name: id,
+    styles: [],
+    async setFavorite() {},
+    async listIcons({ page, pageSize }) {
+      if (id === 'fragile' && page > 1 && broken) throw new Error('page failed')
+      const start = (page - 1) * pageSize
+      return {
+        total: count,
+        items: Array.from(
+          { length: Math.max(0, Math.min(pageSize, count - start)) },
+          (_, index) => ({
+            id: `${id}:${start + index}`,
+            name: 'icon',
+            favorited: false,
+            sourceLabel: id,
+            readPreview: async () => '',
+            readOriginal: async () => '',
+          })
+        ),
+      }
+    },
+  })
+  const sources = [makeSource('fragile', 80), makeSource('safe', 1)]
+  const source = {
+    id: 'catalog',
+    name: 'Catalog',
+    styles: [],
+    defaultStyle: 'all',
+    listIcons: options => listCatalogIcons(options, sources),
+    async setFavorite() {},
+  }
+  const wrapper = ({ children }) =>
+    React.createElement(MemoryRouter, { initialEntries: ['/?p=3'] }, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  assert.equal(view.result.current.state.page, 1)
+  assert.equal(view.result.current.state.total, 1)
+  assert.deepEqual(view.result.current.state.unavailableSources, ['fragile'])
+  broken = false
+  await act(async () => view.result.current.actions.retry())
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  assert.equal(view.result.current.state.total, 81)
+  assert.deepEqual(view.result.current.state.unavailableSources, [])
+})

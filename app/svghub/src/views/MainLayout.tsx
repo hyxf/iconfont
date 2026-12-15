@@ -6,12 +6,13 @@ import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
 
 const navItems = [
-  { to: '/groups', label: '图标库' },
-  { to: '/favorites', label: '收藏' },
+  { to: '/catalog', label: '图标库' },
+  { to: '/groups', label: 'Svghub' },
   { to: '/libraries/lucide', label: 'Lucide' },
   { to: '/libraries/tabler', label: 'Tabler' },
   { to: '/libraries/phosphor', label: 'Phosphor' },
   { to: '/mcp', label: 'MCP' },
+  { to: '/favorites', label: '收藏' },
   { to: '/settings', label: '设置' },
 ]
 
@@ -49,14 +50,14 @@ export default function MainLayout() {
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">
       <header className="z-40 h-14 shrink-0 border-b border-line bg-surface">
         <div className="flex h-full w-full items-center px-4 sm:px-8">
-          <Link to="/groups" className="mr-8 flex shrink-0 items-center gap-2 text-ink">
+          <Link to="/catalog" className="mr-8 flex shrink-0 items-center gap-2 text-ink">
             <span className="text-accent">
               <HubMark />
             </span>
             <span className="text-base font-semibold">SVG Hub</span>
           </Link>
 
-          <nav aria-label="主导航" className="flex h-full shrink-0 items-center gap-6">
+          <nav aria-label="主导航" className="no-scrollbar flex h-full min-w-0 flex-1 items-center gap-6 overflow-x-auto">
             {visibleNavItems.map(({ to, label }) => {
               const active = location.pathname.startsWith(to)
               return (
@@ -64,7 +65,7 @@ export default function MainLayout() {
                   key={to}
                   to={to}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex h-full items-center text-sm transition-colors ${
+                  className={`relative flex h-full shrink-0 items-center whitespace-nowrap text-sm transition-colors ${
                     active ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -76,7 +77,7 @@ export default function MainLayout() {
           </nav>
           <div
             id="search-slot"
-            className="ml-auto flex h-full w-[min(280px,38vw)] min-w-0 items-center justify-end"
+            className="ml-4 flex h-full w-[min(280px,30vw)] shrink-0 items-center justify-end"
           />
         </div>
       </header>

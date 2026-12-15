@@ -76,14 +76,16 @@ export async function listLibraryIcons(
     page: number
     pageSize: number
     favoritesOnly?: boolean
+    allStyles?: boolean
   }
 ): Promise<{ items: LibraryIcon[]; total: number }> {
   const catalog = await getIconLibraryCatalog()
   const library = catalog.find(item => item.id === libraryId)
   if (!library) throw new Error('图库不存在')
-  const styles = options.favoritesOnly
-    ? library.styles
-    : library.styles.filter(item => item.id === options.style)
+  const styles =
+    options.favoritesOnly || options.allStyles
+      ? library.styles
+      : library.styles.filter(item => item.id === options.style)
   if (!styles.length) throw new Error('图标样式不存在')
 
   const favorites = new Set(await getIconLibraryFavorites(libraryId))
