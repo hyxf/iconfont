@@ -12,6 +12,7 @@ interface Props {
   onCopy: (id: string) => void
   searchQuery?: string
   favoritePending?: boolean
+  showSource?: boolean
 }
 
 export default function SvgCard({
@@ -21,6 +22,7 @@ export default function SvgCard({
   onCopy,
   searchQuery = '',
   favoritePending,
+  showSource,
 }: Props) {
   const [showDownload, setShowDownload] = useState(false)
   const { downloading, previewUrl, previewFailed, setPreviewFailed, downloadOriginal } =
@@ -71,6 +73,14 @@ export default function SvgCard({
           >
             <HighlightedText text={svg.name.replace(/\.svg$/i, '')} query={searchQuery} />
           </span>
+          {showSource && (
+            <span
+              className="block truncate text-center text-xs text-ink-muted"
+              title={svg.sourceName ?? svg.sourceLabel}
+            >
+              {svg.sourceName ?? svg.sourceLabel}
+            </span>
+          )}
           <div className="mt-1 flex h-6 items-center justify-center gap-1">
             <button
               type="button"

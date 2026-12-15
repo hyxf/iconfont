@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { IconSource } from '../api/iconSources'
+import { favoriteIconSource, listAllFavoriteIcons } from '../api/iconSources'
 import type { IconItem } from '../models/IconSource'
 import type { SvgGroup } from '../models/AppModel'
 import { copySvgText } from '../api/localFiles'
@@ -19,7 +20,9 @@ export function useIconSourceViewModel(source: IconSource) {
   const initialTab = source.groups
     ? params.get('tab') === 'groups'
       ? 'groups'
-      : 'svgs'
+      : source.id === 'favorites' && params.get('tab') === 'all'
+        ? 'all'
+        : 'svgs'
     : source.styles.some(style => style.id === params.get('style'))
       ? params.get('style')!
       : source.defaultStyle!
@@ -29,6 +32,8 @@ export function useIconSourceViewModel(source: IconSource) {
   const page = favorites ? favoritesPage : urlPage
   const [icons, setIcons] = useState<IconItem[]>([])
   const [iconTotal, setIconTotal] = useState(0)
+  const [svgTotal, setSvgTotal] = useState(0)
+  const [allTotal, setAllTotal] = useState<number | undefined>()
   const [groups, setGroups] = useState<SvgGroup[]>([])
   const [groupTotal, setGroupTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -61,20 +66,32 @@ export function useIconSourceViewModel(source: IconSource) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     const isGroups = tab === 'groups'
+    const listOptions = {
+      query,
+      page: isGroups ? 1 : page,
+      pageSize: sizes.icons,
+      style: initialTab,
+      favoritesOnly: favorites,
+    }
+    const allResult =
+      source.id === 'favorites'
+        ? listAllFavoriteIcons({ ...listOptions, page: tab === 'all' ? page : 1 })
+        : undefined
     void Promise.all([
-      source.listIcons({
-        query,
-        page: isGroups ? 1 : page,
-        pageSize: sizes.icons,
-        style: initialTab,
-        favoritesOnly: favorites,
-      }),
+      tab === 'all' && allResult ? allResult : source.listIcons(listOptions),
       source.groups?.list(query, isGroups ? page : 1),
+      allResult?.catch(() => undefined),
     ])
-      .then(([iconResult, groupResult]) => {
+      .then(([iconResult, groupResult, allResult]) => {
         if (!active || version !== requestVersion.current) return
         setIcons(iconResult.items)
         setIconTotal(iconResult.total)
+        setAllTotal(allResult?.total)
+        setSvgTotal(
+          'svgTotal' in iconResult && typeof iconResult.svgTotal === 'number'
+            ? iconResult.svgTotal
+            : iconResult.total
+        )
         setGroups(groupResult?.items ?? [])
         setGroupTotal(groupResult?.total ?? 0)
         loadedKeyRef.current = currentKey
@@ -165,7 +182,9 @@ export function useIconSourceViewModel(source: IconSource) {
       setPending(true)
       const version = requestVersion.current
       try {
-        await source.setFavorite(icon, !icon.favorited)
+        const iconSource =
+          source.id === 'favorites' && tab === 'all' ? favoriteIconSource(icon) : source
+        await iconSource.setFavorite(icon, !icon.favorited)
         // A list request may have captured the old favorite state before this write.
         requestVersion.current++
         setLoading(true)
@@ -176,6 +195,14 @@ export function useIconSourceViewModel(source: IconSource) {
         if ((favorites || source.id === 'favorites') && icon.favorited) {
           setIcons(current => current.filter(item => item.id !== id))
           setIconTotal(current => Math.max(0, current - 1))
+          if (source.id === 'favorites')
+            setAllTotal(current => (current === undefined ? undefined : Math.max(0, current - 1)))
+          if (
+            source.id === 'favorites' &&
+            (tab !== 'all' || favoriteIconSource(icon).id === 'favorites')
+          ) {
+            setSvgTotal(current => Math.max(0, current - 1))
+          }
           const last = Math.max(1, Math.ceil((iconTotal - 1) / sizes.icons))
           if (page > last) updatePage(last)
           else setRevision(current => current + 1)
@@ -201,6 +228,7 @@ export function useIconSourceViewModel(source: IconSource) {
       icons,
       source,
       favorites,
+      tab,
       iconTotal,
       sizes.icons,
       page,
@@ -212,6 +240,8 @@ export function useIconSourceViewModel(source: IconSource) {
       setRevision,
       setIcons,
       setIconTotal,
+      setSvgTotal,
+      setAllTotal,
     ]
   )
   const toggleGroup = useCallback(
@@ -246,7 +276,8 @@ export function useIconSourceViewModel(source: IconSource) {
   const pageSize = tab === 'groups' ? sizes.groups : sizes.icons
   const tabs = source.groups
     ? [
-        { key: 'svgs', label: '图标', count: iconTotal },
+        ...(source.id === 'favorites' ? [{ key: 'all', label: 'All', count: allTotal }] : []),
+        { key: 'svgs', label: '图标', count: svgTotal },
         { key: 'groups', label: '分组', count: groupTotal },
       ]
     : [

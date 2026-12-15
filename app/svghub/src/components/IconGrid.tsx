@@ -6,6 +6,7 @@ interface Props {
   query: string
   copiedId: string | null
   favoritePending?: boolean
+  showSource?: boolean
   onToggleFavorite: (id: string) => void
   onCopy: (id: string) => void
 }
@@ -15,6 +16,7 @@ export default function IconGrid({
   query,
   copiedId,
   favoritePending,
+  showSource,
   onToggleFavorite,
   onCopy,
 }: Props) {
@@ -34,6 +36,7 @@ export default function IconGrid({
           isCopied={copiedId === icon.id}
           searchQuery={query}
           favoritePending={favoritePending}
+          showSource={showSource}
           onToggleFav={onToggleFavorite}
           onCopy={onCopy}
         />

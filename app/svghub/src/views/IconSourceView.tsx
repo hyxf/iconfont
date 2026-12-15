@@ -44,6 +44,7 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       ) : (
         <IconGrid
           icons={state.icons}
+          showSource={source.id === 'favorites' && state.tab === 'all'}
           query={state.query}
           copiedId={state.copiedId}
           favoritePending={state.pending || state.loading}

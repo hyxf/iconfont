@@ -56,6 +56,9 @@ test('shared controller uses the source for tabs, favorites and search', async (
   const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
   const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
   await waitFor(() => assert.equal(view.result.current.state.icons.length, 1))
+  assert.ok(
+    view.result.current.state.tabs.some(tab => tab.key === '__favorites' && tab.label === '收藏')
+  )
   await act(async () => view.result.current.actions.toggleFavorite('i1'))
   assert.equal(view.result.current.state.icons[0].favorited, true)
   await act(async () => view.result.current.actions.updateTab('__favorites'))
@@ -240,4 +243,41 @@ test('failed new query exposes an error and retry loads its results', async () =
   await act(async () => view.result.current.actions.retry())
   await waitFor(() => assert.equal(view.result.current.state.loading, false))
   assert.equal(view.result.current.state.error, false)
+})
+
+test('All count stays visible on icon and group tabs', async () => {
+  const { iconSources } = await import('../src/api/iconSources.ts')
+  const sources = [
+    iconSources.favorites,
+    iconSources.lucide,
+    iconSources.tabler,
+    iconSources.phosphor,
+  ]
+  const originals = sources.map(source => source.listIcons)
+  try {
+    for (const [index, source] of sources.entries()) {
+      source.listIcons = async () => ({ items: [], total: index + 1 })
+    }
+    const source = {
+      ...iconSources.favorites,
+      groups: {
+        async list() {
+          return { items: [], total: 5 }
+        },
+        async toggleFavorite() {},
+      },
+    }
+    const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+    const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+    await waitFor(() =>
+      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 10)
+    )
+    await act(async () => view.result.current.actions.updateTab('groups'))
+    await waitFor(() => assert.equal(view.result.current.state.loading, false))
+    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 10)
+  } finally {
+    sources.forEach((source, index) => {
+      source.listIcons = originals[index]
+    })
+  }
 })
