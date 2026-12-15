@@ -20,7 +20,8 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
   const [params, setParams] = useSearchParams()
   const definition = getIconLibrary(libraryId)!
   const pageSizes = usePageSizes()
-  const page = parsePage(params.get('p'))
+  const [favoritesPage, setFavoritesPage] = useState(1)
+  const page = favoritesOnly ? favoritesPage : parsePage(params.get('p'))
   const query = params.get('q') ?? ''
   const requestedStyle = params.get('style')
   const style = definition.styles.some(item => item.id === requestedStyle)
@@ -85,12 +86,16 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
 
   const updatePage = useCallback(
     (next: number) => {
+      if (favoritesOnly) {
+        setFavoritesPage(next)
+        return
+      }
       setParams(previous => {
         previous.set('p', String(next))
         return previous
       })
     },
-    [setParams]
+    [favoritesOnly, setFavoritesPage, setParams]
   )
 
   const updateStyle = useCallback(
@@ -99,6 +104,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
         previous => {
           if (next === definition.defaultStyle) previous.delete('style')
           else previous.set('style', next)
+          previous.delete('favorites')
           previous.set('p', '1')
           return previous
         },
@@ -122,13 +128,16 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
           setTotal(current => Math.max(0, current - 1))
           const lastPage = Math.max(1, Math.ceil(Math.max(0, total - 1) / pageSizes.icons))
           if (page > lastPage) {
-            setParams(
-              previous => {
-                previous.set('p', String(lastPage))
-                return previous
-              },
-              { replace: true }
-            )
+            if (favoritesOnly) setFavoritesPage(lastPage)
+            else {
+              setParams(
+                previous => {
+                  previous.set('p', String(lastPage))
+                  return previous
+                },
+                { replace: true }
+              )
+            }
           }
         } else {
           setItems(current =>
@@ -144,7 +153,7 @@ export function useIconLibraryViewModel(libraryId: IconLibraryId, favoritesOnly 
         setFavoritePending(false)
       }
     },
-    [addToast, favoritesOnly, page, pageSizes.icons, setParams, total]
+    [addToast, favoritesOnly, page, pageSizes.icons, setFavoritesPage, setParams, total]
   )
 
   const copyIcon = useCallback(

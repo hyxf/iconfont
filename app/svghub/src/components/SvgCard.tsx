@@ -13,9 +13,21 @@ interface Props {
   onToggleFav: (id: string) => void
   onCopy: (id: string, code: string) => void
   searchQuery?: string
+  assetUrl?: string
+  sourceLabel?: string
+  favoritePending?: boolean
 }
 
-export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuery = '' }: Props) {
+export default function SvgCard({
+  svg,
+  isCopied,
+  onToggleFav,
+  onCopy,
+  searchQuery = '',
+  assetUrl,
+  sourceLabel,
+  favoritePending,
+}: Props) {
   const [showDownload, setShowDownload] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string>()
@@ -26,7 +38,14 @@ export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuer
     let active = true
     let objectUrl: string | undefined
     setPreviewFailed(false)
-    void readSvg(svg.showSvgPath)
+    void (
+      assetUrl
+        ? fetch(assetUrl).then(response => {
+            if (!response.ok) throw new Error('无法读取 SVG')
+            return response.text()
+          })
+        : readSvg(svg.showSvgPath)
+    )
       .then(content => {
         if (!active) return
         objectUrl = URL.createObjectURL(
@@ -44,12 +63,17 @@ export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuer
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [svg.showSvgPath])
+  }, [assetUrl, svg.showSvgPath])
 
   const downloadOriginal = async () => {
     setDownloading(true)
     try {
-      const content = await readSvg(svg.originSvgPath)
+      const content = assetUrl
+        ? await fetch(assetUrl).then(response => {
+            if (!response.ok) throw new Error('无法读取 SVG')
+            return response.text()
+          })
+        : await readSvg(svg.originSvgPath)
       const filename = svg.name.toLowerCase().endsWith('.svg') ? svg.name : `${svg.name}.svg`
       if (await saveBlob(new Blob([content], { type: 'image/svg+xml' }), filename)) {
         addToast('已保存原始 SVG', 'success')
@@ -66,6 +90,7 @@ export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuer
       <article className="svg-card group/card relative">
         <button
           type="button"
+          disabled={favoritePending}
           onClick={() => onToggleFav(svg.id)}
           aria-label={svg.favorited ? '取消收藏' : '收藏图标'}
           aria-pressed={svg.favorited}
@@ -142,6 +167,8 @@ export default function SvgCard({ svg, isCopied, onToggleFav, onCopy, searchQuer
           svg={svg}
           onClose={() => setShowDownload(false)}
           onToggleFavorite={onToggleFav}
+          assetUrl={assetUrl}
+          sourceLabel={sourceLabel}
         />
       )}
     </>

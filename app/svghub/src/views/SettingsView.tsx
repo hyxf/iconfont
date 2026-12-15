@@ -6,6 +6,8 @@ import { invoke } from '@tauri-apps/api/core'
 import { getVersion } from '@tauri-apps/api/app'
 import { homeDir, join } from '@tauri-apps/api/path'
 import { closeDatabase, getDataDirectory } from '../api'
+import { getIconLibraryCatalog } from '../api/iconLibraries'
+import type { IconLibraryCatalogItem } from '../api/iconLibraries'
 import {
   GROUP_PAGE_SIZE_OPTIONS,
   ICON_PAGE_SIZE_OPTIONS,
@@ -27,6 +29,23 @@ export default function SettingsView() {
   const [directory, setDirectory] = useState(() => getConfiguredDataDirectory())
   const [paths, setPaths] = useState<{ active: string; default: string }>()
   const [version, setVersion] = useState('加载中…')
+  const [libraries, setLibraries] = useState<IconLibraryCatalogItem[] | null>(null)
+  const [librariesError, setLibrariesError] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    void getIconLibraryCatalog().then(
+      value => {
+        if (active) setLibraries(value)
+      },
+      () => {
+        if (active) setLibrariesError(true)
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -259,6 +278,31 @@ export default function SettingsView() {
             <span className="text-sm text-ink-muted">{version}</span>
           </div>
         </div>
+        <section
+          aria-labelledby="icon-libraries-heading"
+          className="mt-6 overflow-hidden rounded-xl border border-line bg-surface"
+        >
+          <h2
+            id="icon-libraries-heading"
+            className="border-b border-line px-5 py-4 text-sm font-medium text-ink"
+          >
+            第三方图库
+          </h2>
+          {libraries ? (
+            <dl className="divide-y divide-line">
+              {libraries.map(library => (
+                <div key={library.id} className="flex items-center justify-between gap-6 px-5 py-4">
+                  <dt className="text-sm text-ink">{library.name}</dt>
+                  <dd className="text-sm text-ink-muted">{library.version || '未知版本'}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="px-5 py-4 text-sm text-ink-muted">
+              {librariesError ? '图库信息加载失败' : '加载中…'}
+            </p>
+          )}
+        </section>
         {error && (
           <p role="alert" className="mt-3 text-sm text-red-600">
             {error}

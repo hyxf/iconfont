@@ -12,6 +12,7 @@ interface IconLibraryStyle {
 export interface IconLibraryCatalogItem {
   id: IconLibraryId
   name: string
+  version: string
   defaultStyle: string
   license: string
   styles: IconLibraryStyle[]
@@ -65,11 +66,10 @@ export async function listLibraryIcons(
 
   const favorites = new Set(await getIconLibraryFavorites(libraryId))
   const query = options.query.trim().toLowerCase()
-  const matching = style.icons.filter(
-    name =>
-      name.toLowerCase().includes(query) &&
-      (!options.favoritesOnly || favorites.has(`${libraryId}:${style.id}:${name}`))
-  )
+  const matching = style.icons.filter(name => {
+    const id = `${libraryId}:${style.id}:${name}`
+    return name.toLowerCase().includes(query) && (!options.favoritesOnly || favorites.has(id))
+  })
   const page = Number.isSafeInteger(options.page) && options.page > 0 ? options.page : 1
   const items = matching.slice((page - 1) * options.pageSize, page * options.pageSize).map(name => {
     const id = `${libraryId}:${style.id}:${name}`

@@ -21,6 +21,8 @@ interface Props {
   svg: SvgItem
   onClose: () => void
   onToggleFavorite: (id: string) => void
+  assetUrl?: string
+  sourceLabel?: string
 }
 
 const palette = [
@@ -37,7 +39,13 @@ const palette = [
 const sizes = [64, 128, 256, 512, 1024]
 const defaultExportSize = 256
 
-export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: Props) {
+export default function IconDownloadDialog({
+  svg,
+  onClose,
+  onToggleFavorite,
+  assetUrl,
+  sourceLabel,
+}: Props) {
   const navigate = useNavigate()
   const addToast = useAppStore(state => state.addToast)
   const [source, setSource] = useState<string | null>(null)
@@ -46,7 +54,14 @@ export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: P
     let active = true
     setSource(null)
     setLoadError(false)
-    void readSvg(svg.originSvgPath)
+    void (
+      assetUrl
+        ? fetch(assetUrl).then(response => {
+            if (!response.ok) throw new Error('无法读取 SVG')
+            return response.text()
+          })
+        : readSvg(svg.originSvgPath)
+    )
       .then(content => {
         if (active) setSource(content)
       })
@@ -56,7 +71,7 @@ export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: P
     return () => {
       active = false
     }
-  }, [svg.originSvgPath])
+  }, [assetUrl, svg.originSvgPath])
   const originalColors = useMemo(() => {
     try {
       return source ? listSvgColors(source) : ['currentColor']
@@ -163,18 +178,22 @@ export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: P
             <h2 id="icon-download-title" className="truncate text-lg font-semibold">
               {filename}
             </h2>
-            <button
-              type="button"
-              onClick={() => {
-                onClose()
-                void navigate(`/groups/${svg.collectionSourceId}`)
-              }}
-              className="mt-0.5 flex max-w-full items-center gap-1.5 truncate text-xs text-ink-muted transition-colors hover:text-accent"
-              title="打开分组图标列表"
-            >
-              <Folder className="h-3.5 w-3.5 shrink-0" />
-              {svg.groupName || `分组 ${svg.collectionSourceId}`}
-            </button>
+            {assetUrl ? (
+              <span className="mt-0.5 block text-xs text-ink-muted">{sourceLabel}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  void navigate(`/groups/${svg.collectionSourceId}`)
+                }}
+                className="mt-0.5 flex max-w-full items-center gap-1.5 truncate text-xs text-ink-muted transition-colors hover:text-accent"
+                title="打开分组图标列表"
+              >
+                <Folder className="h-3.5 w-3.5 shrink-0" />
+                {svg.groupName || `分组 ${svg.collectionSourceId}`}
+              </button>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <button
