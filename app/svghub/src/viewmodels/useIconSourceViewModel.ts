@@ -33,6 +33,8 @@ export function useIconSourceViewModel(source: IconSource) {
   const [groupTotal, setGroupTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
+  const loadedKeyRef = useRef<string | null>(null)
+  const [errorKey, setErrorKey] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const pendingRef = useRef(false)
@@ -48,7 +50,9 @@ export function useIconSourceViewModel(source: IconSource) {
     sizes.icons,
     sizes.groups,
   ])
-  const listLoading = loading || loadedKey !== currentKey
+  const listError = !loading && errorKey === currentKey && loadedKey !== currentKey
+  const listLoading = loading || (loadedKey !== currentKey && !listError)
+  const canInteract = !loading && loadedKey === currentKey
 
   useEffect(() => () => window.clearTimeout(copyTimeout.current), [])
   useEffect(() => {
@@ -73,16 +77,14 @@ export function useIconSourceViewModel(source: IconSource) {
         setIconTotal(iconResult.total)
         setGroups(groupResult?.items ?? [])
         setGroupTotal(groupResult?.total ?? 0)
+        loadedKeyRef.current = currentKey
         setLoadedKey(currentKey)
+        setErrorKey(null)
       })
       .catch(() => {
         if (active && version === requestVersion.current) {
-          setIcons([])
-          setIconTotal(0)
-          setGroups([])
-          setGroupTotal(0)
-          setLoadedKey(currentKey)
-          addToast('图库加载失败', 'error')
+          setErrorKey(currentKey)
+          if (loadedKeyRef.current === currentKey) addToast('图库刷新失败', 'error')
         }
       })
       .finally(() => {
@@ -158,7 +160,7 @@ export function useIconSourceViewModel(source: IconSource) {
   const toggleFavorite = useCallback(
     async (id: string) => {
       const icon = icons.find(item => item.id === id)
-      if (!icon || pendingRef.current || listLoading) return
+      if (!icon || pendingRef.current || !canInteract) return
       pendingRef.current = true
       setPending(true)
       const version = requestVersion.current
@@ -199,7 +201,7 @@ export function useIconSourceViewModel(source: IconSource) {
       page,
       updatePage,
       addToast,
-      listLoading,
+      canInteract,
       setPending,
       setLoading,
       setRevision,
@@ -209,7 +211,7 @@ export function useIconSourceViewModel(source: IconSource) {
   )
   const toggleGroup = useCallback(
     async (id: string) => {
-      if (!source.groups || listLoading) return
+      if (!source.groups || !canInteract) return
       try {
         await source.groups.toggleFavorite(id)
         setRevision(current => current + 1)
@@ -217,7 +219,7 @@ export function useIconSourceViewModel(source: IconSource) {
         addToast('分组收藏操作失败', 'error')
       }
     },
-    [source, addToast, listLoading, setRevision]
+    [source, addToast, canInteract, setRevision]
   )
   const copy = useCallback(
     async (id: string) => {
@@ -257,9 +259,21 @@ export function useIconSourceViewModel(source: IconSource) {
       total,
       totalPages: Math.ceil(total / pageSize),
       loading: listLoading,
+      error: listError,
       copiedId,
       pending,
     },
-    actions: { updateQuery, updatePage, updateTab, toggleFavorite, toggleGroup, copy },
+    actions: {
+      updateQuery,
+      updatePage,
+      updateTab,
+      toggleFavorite,
+      toggleGroup,
+      copy,
+      retry: () => {
+        setLoading(true)
+        setRevision(current => current + 1)
+      },
+    },
   }
 }

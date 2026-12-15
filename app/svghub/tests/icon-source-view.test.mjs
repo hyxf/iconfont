@@ -185,3 +185,59 @@ test('cannot toggle stale icons while a different query is loading', async () =>
   assert.equal(writes, 0)
   await act(async () => finishList({ items: [], total: 0 }))
 })
+
+test('failed refresh after favorite save preserves the confirmed state', async () => {
+  let calls = 0
+  const icon = {
+    id: 'saved',
+    name: 'saved',
+    favorited: false,
+    sourceLabel: 'test',
+    readPreview: async () => '<svg/>',
+    readOriginal: async () => '<svg/>',
+  }
+  const source = {
+    id: 'refresh',
+    name: 'Refresh',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons() {
+      if (++calls > 1) throw new Error('offline')
+      return { items: [icon], total: 1 }
+    },
+    async setFavorite() {},
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  await act(async () => view.result.current.actions.toggleFavorite('saved'))
+  await waitFor(() => assert.ok(calls > 1 && !view.result.current.state.loading))
+  assert.equal(view.result.current.state.icons[0].favorited, true)
+  assert.equal(view.result.current.state.total, 1)
+  assert.equal(view.result.current.state.error, false)
+})
+
+test('failed new query exposes an error and retry loads its results', async () => {
+  let fail = true
+  const source = {
+    id: 'retry',
+    name: 'Retry',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    async listIcons({ query }) {
+      if (query && fail) throw new Error('offline')
+      return { items: [], total: 0 }
+    },
+    async setFavorite() {},
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  await act(async () => view.result.current.actions.updateQuery('new'))
+  await waitFor(() => assert.equal(view.result.current.state.error, true))
+  assert.equal(view.result.current.state.loading, false)
+  fail = false
+  await act(async () => view.result.current.actions.retry())
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  assert.equal(view.result.current.state.error, false)
+})

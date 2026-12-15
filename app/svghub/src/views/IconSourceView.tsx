@@ -19,7 +19,17 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       onPageChange={actions.updatePage}
       tabs={<Tabs activeTab={state.tab} tabs={state.tabs} onChange={actions.updateTab} />}
     >
-      {state.total === 0 && !state.loading && isFavorites ? (
+      {state.error ? (
+        <div
+          role="alert"
+          className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted"
+        >
+          <span>图库加载失败</span>
+          <button type="button" onClick={actions.retry} className="text-accent hover:underline">
+            重试
+          </button>
+        </div>
+      ) : state.total === 0 && !state.loading && isFavorites ? (
         <EmptyState>
           {state.query
             ? `未找到匹配的${groupTab ? '分组' : '图标'}`
