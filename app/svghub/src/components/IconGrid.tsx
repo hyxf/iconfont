@@ -36,7 +36,7 @@ export default function IconGrid({
       className={
         view === 'grid'
           ? 'svg-grid mb-8'
-        : 'mb-8 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+          : 'mx-1 mb-8 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
       }
     >
       {icons.map(icon => (
