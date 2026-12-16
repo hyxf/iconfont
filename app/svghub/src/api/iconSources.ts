@@ -27,9 +27,7 @@ export interface IconSource {
   styles: ReadonlyArray<{ id: string; label: string }>
   defaultStyle?: string
   getTabCounts?(query: string): Promise<{ styles: Record<string, number>; favorites: number }>
-  listIcons(
-    query: IconSourceQuery
-  ): Promise<{
+  listIcons(query: IconSourceQuery): Promise<{
     items: IconItem[]
     total: number
     unavailableSources?: string[]
@@ -136,6 +134,9 @@ async function listCombinedIcons(options: IconSourceQuery, sources: readonly Ico
     items,
     total: firstPages.reduce((sum, result) => sum + result.total, 0),
     svgTotal: firstPages[0].total,
+    sourceTotals: Object.fromEntries(
+      sources.map((source, index) => [source.id, firstPages[index].total])
+    ),
   }
 }
 

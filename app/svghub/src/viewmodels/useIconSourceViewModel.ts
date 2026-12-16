@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { IconSource } from '../api/iconSources'
-import { favoriteIconSource, listAllFavoriteIcons } from '../api/iconSources'
+import { favoriteIconSource, iconSources, listAllFavoriteIcons } from '../api/iconSources'
 import type { IconItem } from '../models/IconSource'
 import type { SvgGroup } from '../models/AppModel'
 import { copySvgText } from '../api/localFiles'
@@ -9,6 +9,7 @@ import { useAppStore } from '../stores/useAppStore'
 import { usePageSizes } from '../utils/appSettings'
 
 const FAVORITES = '__favorites'
+const favoriteLibraries = [iconSources.lucide, iconSources.tabler, iconSources.phosphor]
 
 export function useIconSourceViewModel(source: IconSource) {
   const [params, setParams] = useSearchParams()
@@ -17,11 +18,15 @@ export function useIconSourceViewModel(source: IconSource) {
   const query = params.get('q') ?? ''
   const rawPage = Number(params.get('p'))
   const urlPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1
+  const favoriteLibrary =
+    source.id === 'favorites'
+      ? favoriteLibraries.find(library => library.id === params.get('tab'))
+      : undefined
   const initialTab = source.groups
     ? params.get('tab') === 'groups'
       ? 'groups'
-      : source.id === 'favorites' && params.get('tab') === 'all'
-        ? 'all'
+      : source.id === 'favorites' && (params.get('tab') === 'all' || favoriteLibrary)
+        ? params.get('tab')!
         : 'svgs'
     : source.styles.some(style => style.id === params.get('style'))
       ? params.get('style')!
@@ -34,13 +39,16 @@ export function useIconSourceViewModel(source: IconSource) {
   const [iconTotal, setIconTotal] = useState(0)
   const [unavailableSources, setUnavailableSources] = useState<string[]>([])
   const [svgTotal, setSvgTotal] = useState(0)
+  const [svgTotalQuery, setSvgTotalQuery] = useState<string>()
   const [allTotal, setAllTotal] = useState<number | undefined>()
+  const [favoriteLibraryTotals, setFavoriteLibraryTotals] = useState<Record<string, number>>()
   const [libraryCounts, setLibraryCounts] = useState<{
     styles: Record<string, number>
     favorites: number
   }>()
   const [groups, setGroups] = useState<SvgGroup[]>([])
-  const [groupTotal, setGroupTotal] = useState(0)
+  const [groupTotal, setGroupTotal] = useState<number>()
+  const [groupTotalQuery, setGroupTotalQuery] = useState<string>()
   const [loading, setLoading] = useState(true)
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
@@ -86,8 +94,14 @@ export function useIconSourceViewModel(source: IconSource) {
         ? listAllFavoriteIcons({ ...listOptions, page: tab === 'all' ? page : 1 })
         : undefined
     void Promise.all([
-      tab === 'all' && allResult ? allResult : source.listIcons(listOptions),
-      source.groups?.list(query, isGroups ? page : 1),
+      tab === 'all' && allResult
+        ? allResult
+        : favoriteLibrary
+          ? favoriteLibrary.listIcons({ ...listOptions, favoritesOnly: true })
+          : source.listIcons(listOptions),
+      favoriteLibrary
+        ? source.groups?.list(query, 1).catch(() => undefined)
+        : source.groups?.list(query, isGroups ? page : 1),
       allResult?.catch(() => undefined),
       source.getTabCounts?.(query),
     ])
@@ -113,14 +127,26 @@ export function useIconSourceViewModel(source: IconSource) {
         )
         setIconTotal(iconResult.total)
         setAllTotal(allResult?.total)
+        setFavoriteLibraryTotals(allResult?.sourceTotals)
         setLibraryCounts(tabCounts)
-        setSvgTotal(
-          'svgTotal' in iconResult && typeof iconResult.svgTotal === 'number'
-            ? iconResult.svgTotal
-            : iconResult.total
-        )
-        setGroups(groupResult?.items ?? [])
-        setGroupTotal(groupResult?.total ?? 0)
+        if (!favoriteLibrary || allResult) {
+          setSvgTotal(
+            favoriteLibrary
+              ? allResult!.svgTotal
+              : 'svgTotal' in iconResult && typeof iconResult.svgTotal === 'number'
+                ? iconResult.svgTotal
+                : iconResult.total
+          )
+          setSvgTotalQuery(query)
+        }
+        if (groupResult) {
+          setGroups(groupResult.items)
+          setGroupTotal(groupResult.total)
+          setGroupTotalQuery(query)
+        } else if (!favoriteLibrary) {
+          setGroups([])
+          setGroupTotal(0)
+        }
         loadedKeyRef.current = currentKey
         setLoadedKey(currentKey)
         setLoadedQuery(query)
@@ -141,6 +167,7 @@ export function useIconSourceViewModel(source: IconSource) {
     }
   }, [
     source,
+    favoriteLibrary,
     query,
     page,
     sizes.icons,
@@ -211,8 +238,7 @@ export function useIconSourceViewModel(source: IconSource) {
       setPending(true)
       const version = requestVersion.current
       try {
-        const iconSource =
-          source.id === 'favorites' && tab === 'all' ? favoriteIconSource(icon) : source
+        const iconSource = source.id === 'favorites' ? favoriteIconSource(icon) : source
         await iconSource.setFavorite(icon, !icon.favorited)
         // A list request may have captured the old favorite state before this write.
         requestVersion.current++
@@ -236,10 +262,7 @@ export function useIconSourceViewModel(source: IconSource) {
           setIconTotal(current => Math.max(0, current - 1))
           if (source.id === 'favorites')
             setAllTotal(current => (current === undefined ? undefined : Math.max(0, current - 1)))
-          if (
-            source.id === 'favorites' &&
-            (tab !== 'all' || favoriteIconSource(icon).id === 'favorites')
-          ) {
+          if (source.id === 'favorites' && favoriteIconSource(icon).id === 'favorites') {
             setSvgTotal(current => Math.max(0, current - 1))
           }
           const last = Math.max(1, Math.ceil((iconTotal - 1) / sizes.icons))
@@ -312,7 +335,7 @@ export function useIconSourceViewModel(source: IconSource) {
     },
     [icons, addToast, setCopiedId]
   )
-  const total = tab === 'groups' ? groupTotal : iconTotal
+  const total = tab === 'groups' ? (groupTotal ?? 0) : iconTotal
   const pageSize = tab === 'groups' ? sizes.groups : sizes.icons
   const tabs =
     source.id === 'catalog'
@@ -323,13 +346,20 @@ export function useIconSourceViewModel(source: IconSource) {
             {
               key: 'svgs',
               label: source.id === 'favorites' ? 'Svghub·图标' : '图标',
-              count: svgTotal,
+              count: svgTotalQuery === query ? svgTotal : undefined,
             },
             {
               key: 'groups',
               label: source.id === 'favorites' ? 'Svghub·分组' : '分组',
-              count: groupTotal,
+              count: groupTotalQuery === query ? groupTotal : undefined,
             },
+            ...(source.id === 'favorites'
+              ? favoriteLibraries.map(library => ({
+                  key: library.id,
+                  label: library.name.replace(/ Icons$/, ''),
+                  count: favoriteLibraryTotals?.[library.id],
+                }))
+              : []),
           ]
         : [
             ...source.styles.map(style => ({
