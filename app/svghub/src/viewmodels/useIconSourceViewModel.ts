@@ -367,7 +367,6 @@ export function useIconSourceViewModel(source: IconSource) {
               label: style.label,
               count: libraryCounts?.styles[style.id],
             })),
-            { key: FAVORITES, label: '收藏', count: libraryCounts?.favorites },
           ]
   return {
     state: {

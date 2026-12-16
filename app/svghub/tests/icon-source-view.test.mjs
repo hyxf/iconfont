@@ -22,15 +22,14 @@ for (const key of [
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const React = await import('react')
 globalThis.React = React
-const { render, renderHook, act, fireEvent, waitFor, cleanup } =
-  await import('@testing-library/react')
+const { render, renderHook, act, waitFor, cleanup } = await import('@testing-library/react')
 const { MemoryRouter } = await import('react-router')
 const { useIconSourceViewModel } = await import('../src/viewmodels/useIconSourceViewModel.ts')
 const { default: IconSourceView } = await import('../src/views/IconSourceView.tsx')
 const { adaptLibraryIcon } = await import('../src/adapters/iconItems.ts')
 afterEach(cleanup)
 
-test('third-party favorites show their style', async () => {
+test('third-party pages do not show a separate favorites tab', async () => {
   const icon = adaptLibraryIcon({
     id: 'phosphor:fill:heart',
     name: 'heart',
@@ -54,8 +53,7 @@ test('third-party favorites show their style', async () => {
   )
   await waitFor(() => assert.ok(view.getByText('heart')))
   assert.equal(view.queryByTitle('Fill'), null)
-  await act(async () => fireEvent.click(view.getByRole('button', { name: '收藏' })))
-  await waitFor(() => assert.ok(view.getByTitle('Fill')))
+  assert.equal(view.queryByRole('button', { name: '收藏' }), null)
 })
 
 test('shared controller uses the source for tabs, favorites and search', async () => {
@@ -87,14 +85,9 @@ test('shared controller uses the source for tabs, favorites and search', async (
   const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
   const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
   await waitFor(() => assert.equal(view.result.current.state.icons.length, 1))
-  assert.ok(
-    view.result.current.state.tabs.some(tab => tab.key === '__favorites' && tab.label === '收藏')
-  )
+  assert.ok(!view.result.current.state.tabs.some(tab => tab.key === '__favorites'))
   await act(async () => view.result.current.actions.toggleFavorite('i1'))
   assert.equal(view.result.current.state.icons[0].favorited, true)
-  await act(async () => view.result.current.actions.updateTab('__favorites'))
-  await waitFor(() => assert.equal(calls.at(-1).favoritesOnly, true))
-  assert.equal(view.result.current.state.icons[0].id, 'i1')
   await act(async () => view.result.current.actions.updateQuery('heart'))
   await waitFor(() => assert.equal(calls.at(-1).query, 'heart'))
   assert.equal(view.result.current.state.page, 1)
@@ -250,7 +243,7 @@ test('failed refresh after favorite save preserves the confirmed state', async (
   await act(async () => view.result.current.actions.toggleFavorite('saved'))
   await waitFor(() => assert.ok(calls > 1 && !view.result.current.state.loading))
   assert.equal(view.result.current.state.icons[0].favorited, true)
-  assert.equal(view.result.current.state.tabs.find(tab => tab.key === '__favorites').count, 1)
+  assert.ok(!view.result.current.state.tabs.some(tab => tab.key === '__favorites'))
   assert.equal(view.result.current.state.total, 1)
   assert.equal(view.result.current.state.error, false)
 })
