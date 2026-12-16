@@ -5,6 +5,7 @@ export interface IconItem {
   favorited: boolean
   sourceLabel: string
   sourceName?: string
+  styleLabel?: string
   groupId?: string
   previewUrl?: string
   readPreview: () => Promise<string>

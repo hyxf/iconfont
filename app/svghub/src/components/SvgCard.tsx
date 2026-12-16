@@ -13,6 +13,7 @@ interface Props {
   searchQuery?: string
   favoritePending?: boolean
   showSource?: boolean
+  showStyle?: boolean
 }
 
 export default function SvgCard({
@@ -23,10 +24,14 @@ export default function SvgCard({
   searchQuery = '',
   favoritePending,
   showSource,
+  showStyle,
 }: Props) {
   const [showDownload, setShowDownload] = useState(false)
   const { downloading, previewUrl, previewFailed, setPreviewFailed, downloadOriginal } =
     useIconCardViewModel(svg)
+  const details = [showSource && (svg.sourceName ?? svg.sourceLabel), showStyle && svg.styleLabel]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <>
@@ -73,12 +78,9 @@ export default function SvgCard({
           >
             <HighlightedText text={svg.name.replace(/\.svg$/i, '')} query={searchQuery} />
           </span>
-          {showSource && (
-            <span
-              className="block truncate text-center text-xs text-ink-muted"
-              title={svg.sourceName ?? svg.sourceLabel}
-            >
-              {svg.sourceName ?? svg.sourceLabel}
+          {details && (
+            <span className="block truncate text-center text-xs text-ink-muted" title={details}>
+              {details}
             </span>
           )}
           <div className="mt-1 flex h-6 items-center justify-center gap-1">

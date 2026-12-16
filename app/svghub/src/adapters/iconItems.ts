@@ -24,6 +24,7 @@ export function adaptLibraryIcon(icon: LibraryIcon): IconItem {
     favorited: icon.favorited,
     sourceLabel: `${getIconLibrary(icon.libraryId)?.name ?? icon.libraryId} · ${icon.styleLabel}`,
     sourceName: getIconLibrary(icon.libraryId)?.name ?? icon.libraryId,
+    styleLabel: icon.styleLabel,
     previewUrl: iconAssetUrl(icon),
     readPreview: () => readLibraryIcon(icon),
     readOriginal: () => readLibraryIcon(icon),

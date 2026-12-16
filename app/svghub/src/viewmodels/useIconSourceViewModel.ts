@@ -320,8 +320,16 @@ export function useIconSourceViewModel(source: IconSource) {
       : source.groups
         ? [
             ...(source.id === 'favorites' ? [{ key: 'all', label: 'All', count: allTotal }] : []),
-            { key: 'svgs', label: '图标', count: svgTotal },
-            { key: 'groups', label: '分组', count: groupTotal },
+            {
+              key: 'svgs',
+              label: source.id === 'favorites' ? 'Svghub·图标' : '图标',
+              count: svgTotal,
+            },
+            {
+              key: 'groups',
+              label: source.id === 'favorites' ? 'Svghub·分组' : '分组',
+              count: groupTotal,
+            },
           ]
         : [
             ...source.styles.map(style => ({

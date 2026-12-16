@@ -22,10 +22,41 @@ for (const key of [
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const React = await import('react')
 globalThis.React = React
-const { renderHook, act, waitFor, cleanup } = await import('@testing-library/react')
+const { render, renderHook, act, fireEvent, waitFor, cleanup } =
+  await import('@testing-library/react')
 const { MemoryRouter } = await import('react-router')
 const { useIconSourceViewModel } = await import('../src/viewmodels/useIconSourceViewModel.ts')
+const { default: IconSourceView } = await import('../src/views/IconSourceView.tsx')
+const { adaptLibraryIcon } = await import('../src/adapters/iconItems.ts')
 afterEach(cleanup)
+
+test('third-party favorites show their style', async () => {
+  const icon = adaptLibraryIcon({
+    id: 'phosphor:fill:heart',
+    name: 'heart',
+    libraryId: 'phosphor',
+    styleId: 'fill',
+    styleLabel: 'Fill',
+    favorited: true,
+  })
+  const source = {
+    id: 'phosphor',
+    name: 'Phosphor',
+    defaultStyle: 'fill',
+    styles: [{ id: 'fill', label: 'Fill' }],
+    async listIcons() {
+      return { items: [icon], total: 1 }
+    },
+    async setFavorite() {},
+  }
+  const view = render(
+    React.createElement(MemoryRouter, null, React.createElement(IconSourceView, { source }))
+  )
+  await waitFor(() => assert.ok(view.getByText('heart')))
+  assert.equal(view.queryByTitle('Fill'), null)
+  await act(async () => fireEvent.click(view.getByRole('button', { name: '收藏' })))
+  await waitFor(() => assert.ok(view.getByTitle('Fill')))
+})
 
 test('shared controller uses the source for tabs, favorites and search', async () => {
   const calls = []
