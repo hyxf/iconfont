@@ -57,4 +57,4 @@ Run `pnpm --filter svghub test` for the desktop query and React behavior tests. 
 
 Commit all changes, then run `pnpm svghub:release` from the repository root. The script increments the desktop patch version, updates the package, Tauri, Cargo and Cargo.lock versions, creates a release commit and `svghub-v<version>` tag, and pushes the current branch and tag to `origin` atomically. If the push fails, resolve the problem and run `pnpm svghub:release --retry` from the release commit.
 
-The release workflow builds a universal DMG for Apple Silicon and Intel Macs and uploads it to the tag's GitHub Release. The DMG is not signed or notarized.
+The release workflow builds separate DMGs for Apple Silicon and Intel Macs and uploads both to the tag's GitHub Release. The DMGs are not signed or notarized.

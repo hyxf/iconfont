@@ -49,8 +49,11 @@ jobs:
       - name: Install Rust targets
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
-      - name: Build universal DMG
-        run: pnpm --filter svghub tauri build --target universal-apple-darwin --bundles dmg
+      - name: Build Apple Silicon DMG
+        run: pnpm --filter svghub tauri build --target aarch64-apple-darwin --bundles dmg
+
+      - name: Build Intel DMG
+        run: pnpm --filter svghub tauri build --target x86_64-apple-darwin --bundles dmg
 
       - name: Publish release
         env:
@@ -58,17 +61,19 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           shopt -s nullglob
-          assets=(app/svghub/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
-          if [ "${#assets[@]}" -ne 1 ]; then
-            echo "Expected one DMG, found ${#assets[@]}" >&2
+          arm_assets=(app/svghub/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg)
+          intel_assets=(app/svghub/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg)
+          if [ "${#arm_assets[@]}" -ne 1 ] || [ "${#intel_assets[@]}" -ne 1 ]; then
+            echo "Expected one DMG per architecture, found ${#arm_assets[@]} Apple Silicon and ${#intel_assets[@]} Intel" >&2
             exit 1
           fi
+          assets=("${arm_assets[0]}" "${intel_assets[0]}")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[0]}" --clobber
+            gh release upload "$TAG" "${assets[@]}" --clobber
           else
             args=(--verify-tag --generate-notes --title "SVG Hub ${TAG#svghub-v}" --latest=false)
             if [[ "${TAG#svghub-v}" == *-* ]]; then
               args+=(--prerelease)
             fi
-            gh release create "$TAG" "${assets[0]}" "${args[@]}"
+            gh release create "$TAG" "${assets[@]}" "${args[@]}"
           fi
