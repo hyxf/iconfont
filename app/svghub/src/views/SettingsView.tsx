@@ -27,6 +27,7 @@ export default function SettingsView() {
   const iconView = useIconView()
   const [, setSearchParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
+  const [savingMcpVisibility, setSavingMcpVisibility] = useState(false)
   const [error, setError] = useState('')
   const [directoryBusy, setDirectoryBusy] = useState(false)
   const [directory, setDirectory] = useState(() => getConfiguredDataDirectory())
@@ -152,14 +153,14 @@ export default function SettingsView() {
   }
 
   async function updateMcpTabVisibility(visible: boolean) {
-    setSaving(true)
+    setSavingMcpVisibility(true)
     setError('')
     try {
       await setMcpTabVisible(visible)
     } catch {
       setError('保存 MCP 选项卡设置失败，请重试')
     } finally {
-      setSaving(false)
+      setSavingMcpVisibility(false)
     }
   }
 
@@ -294,7 +295,7 @@ export default function SettingsView() {
               type="checkbox"
               checked={mcpTabVisible}
               onChange={event => void updateMcpTabVisibility(event.target.checked)}
-              disabled={saving}
+              disabled={savingMcpVisibility}
               aria-label="显示 MCP 选项卡"
               className="h-4 w-4 accent-accent"
             />

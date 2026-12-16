@@ -48,7 +48,7 @@ export default function AutostartToggle({ showText = true }: { showText?: boolea
         checked={enabled}
         disabled={busy}
         onChange={() => void toggle()}
-        className="accent-accent"
+        className="h-4 w-4 accent-accent"
         aria-label="开机启动"
       />
       <span className={showText ? undefined : 'sr-only'}>开机启动</span>
