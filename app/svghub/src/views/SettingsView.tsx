@@ -17,11 +17,14 @@ import {
   getConfiguredDataDirectory,
   setMcpTabVisible,
   useMcpTabVisible,
+  setIconView,
+  useIconView,
 } from '../utils/appSettings'
 
 export default function SettingsView() {
   const pageSizes = usePageSizes()
   const mcpTabVisible = useMcpTabVisible()
+  const iconView = useIconView()
   const [, setSearchParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -238,6 +241,29 @@ export default function SettingsView() {
                   {size} 项
                 </option>
               ))}
+            </select>
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">图标展示方式</h2>
+              <p className="mt-1 text-xs text-ink-muted">选择图标的展示布局</p>
+            </div>
+            <select
+              aria-label="图标展示方式"
+              value={iconView}
+              disabled={saving}
+              onChange={event => {
+                const value = event.target.value === 'list' ? 'list' : 'grid'
+                setSaving(true)
+                setError('')
+                void setIconView(value)
+                  .catch(() => setError('保存图标展示方式失败，请重试'))
+                  .finally(() => setSaving(false))
+              }}
+              className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+            >
+              <option value="grid">九宫格</option>
+              <option value="list">列表</option>
             </select>
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">

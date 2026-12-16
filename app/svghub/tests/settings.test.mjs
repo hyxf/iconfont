@@ -29,6 +29,7 @@ const {
   saveAutostart,
   getConfiguredDataDirectory,
   setDataDirectory,
+  setIconView,
 } = await import('../src/utils/appSettings.ts')
 
 test('initializes defaults and serializes changes while recovering from save errors', async () => {
@@ -50,6 +51,12 @@ test('initializes defaults and serializes changes while recovering from save err
   await setDataDirectory(null)
   assert.equal(disk.get('dataDirectory'), null)
   assert.equal(disk.get('autostart'), true)
+  await setIconView('list')
+  assert.equal(disk.get('iconView'), 'list')
+  failSave = true
+  await assert.rejects(setIconView('grid'), /disk error/)
+  assert.equal(values.get('iconView'), 'list')
+  failSave = false
   failSave = true
   await assert.rejects(setPageSizes({ groups: 16, icons: 36 }), /disk error/)
   assert.deepEqual(getPageSizes(), { groups: 8, icons: 72 })

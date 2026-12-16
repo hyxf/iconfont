@@ -32,6 +32,7 @@ let initialization: Promise<void> | undefined
 let writes: Promise<void> = Promise.resolve()
 let dataDirectory: string | null = null
 let mcpTabVisible = true
+let iconView: 'grid' | 'list' = 'grid'
 
 function getSettingsStore() {
   return (storePromise ??= load('settings.json', { autoSave: false }).catch(error => {
@@ -45,6 +46,8 @@ async function loadSettings(): Promise<void> {
   const saved = await store.get<unknown>(STORE_KEY)
   const savedDirectory = await store.get<unknown>('dataDirectory')
   const savedMcpTabVisible = await store.get<unknown>(MCP_TAB_VISIBLE_KEY)
+  const savedIconView = await store.get<unknown>('iconView')
+  iconView = savedIconView === 'list' ? 'list' : 'grid'
   dataDirectory = typeof savedDirectory === 'string' && savedDirectory ? savedDirectory : null
   mcpTabVisible = savedMcpTabVisible !== false
   const initial = normalizePageSizes(saved)
@@ -189,4 +192,29 @@ export function usePageSizes(): PageSizes {
 
 export function useMcpTabVisible(): boolean {
   return useSyncExternalStore(subscribe, getMcpTabVisible, () => true)
+}
+
+export function setIconView(next: 'grid' | 'list'): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>('iconView')
+    await store.set('iconView', next)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete('iconView')
+      else await store.set('iconView', previous)
+      throw error
+    }
+    iconView = next
+    window.dispatchEvent(new Event(CHANGE_EVENT))
+  })
+}
+
+export function useIconView(): 'grid' | 'list' {
+  return useSyncExternalStore(
+    subscribe,
+    () => iconView,
+    () => 'grid'
+  )
 }

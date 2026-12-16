@@ -14,6 +14,7 @@ interface Props {
   favoritePending?: boolean
   showSource?: boolean
   showStyle?: boolean
+  list?: boolean
 }
 
 export default function SvgCard({
@@ -25,17 +26,27 @@ export default function SvgCard({
   favoritePending,
   showSource,
   showStyle,
+  list = false,
 }: Props) {
   const [showDownload, setShowDownload] = useState(false)
   const { downloading, previewUrl, previewFailed, setPreviewFailed, downloadOriginal } =
     useIconCardViewModel(svg)
-  const details = [showSource && (svg.sourceName ?? svg.sourceLabel), showStyle && svg.styleLabel]
+  const details = [
+    (showSource || list) && (svg.sourceName ?? svg.sourceLabel),
+    (showStyle || list) && svg.styleLabel,
+  ]
     .filter(Boolean)
     .join(' · ')
 
   return (
     <>
-      <article className="svg-card group/card relative">
+      <article
+        className={
+          list
+            ? 'group/card relative flex min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-line bg-surface px-3 py-3'
+            : 'svg-card group/card relative'
+        }
+      >
         <button
           type="button"
           disabled={favoritePending}
@@ -43,7 +54,7 @@ export default function SvgCard({
           aria-label={svg.favorited ? '取消收藏' : '收藏图标'}
           aria-pressed={svg.favorited}
           title={svg.favorited ? '取消收藏' : '收藏图标'}
-          className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-md border border-line-subtle bg-white transition-colors hover:bg-canvas ${
+          className={`${list ? 'order-3 shrink-0' : 'absolute right-2 top-2 z-10'} flex h-7 w-7 items-center justify-center rounded-md border border-line-subtle bg-white transition-colors hover:bg-canvas ${
             svg.favorited ? 'text-accent' : 'text-ink-muted hover:text-accent'
           }`}
         >
@@ -51,7 +62,11 @@ export default function SvgCard({
         </button>
 
         <div
-          className="svg-artboard relative aspect-square overflow-hidden bg-artboard"
+          className={
+            list
+              ? 'svg-artboard relative h-16 w-16 shrink-0 overflow-hidden rounded bg-artboard'
+              : 'svg-artboard relative aspect-square overflow-hidden bg-artboard'
+          }
           onDoubleClick={() => setShowDownload(true)}
           title="双击编辑 SVG"
         >
@@ -61,7 +76,11 @@ export default function SvgCard({
               alt={svg.name}
               loading="lazy"
               onError={() => setPreviewFailed(true)}
-              className="absolute inset-0 h-full w-full object-contain p-5"
+              className={
+                list
+                  ? 'absolute inset-0 h-full w-full object-contain p-2'
+                  : 'absolute inset-0 h-full w-full object-contain p-5'
+              }
             />
           )}
           {previewFailed && (
@@ -71,19 +90,36 @@ export default function SvgCard({
           )}
         </div>
 
-        <div className="border-t border-line-subtle px-2 pt-1.5 pb-1.5">
-          <span
-            className="block truncate text-center text-xs font-medium leading-4 text-ink-secondary"
-            title={svg.name}
-          >
-            <HighlightedText text={svg.name.replace(/\.svg$/i, '')} query={searchQuery} />
-          </span>
-          {details && (
-            <span className="block truncate text-center text-xs text-ink-muted" title={details}>
-              {details}
+        <div
+          className={
+            list
+              ? 'flex min-w-0 flex-1 items-center gap-3'
+              : 'border-t border-line-subtle px-2 pt-1.5 pb-1.5'
+          }
+        >
+          <div className={list ? 'min-w-0 flex-1' : ''}>
+            <span
+              className={`block truncate text-xs font-medium leading-4 text-ink-secondary ${list ? 'text-left' : 'text-center'}`}
+              title={svg.name}
+            >
+              <HighlightedText text={svg.name.replace(/\.svg$/i, '')} query={searchQuery} />
             </span>
-          )}
-          <div className="mt-1 flex h-6 items-center justify-center gap-1">
+            {details && (
+              <span
+                className={`block truncate text-xs text-ink-muted ${list ? 'text-left' : 'text-center'}`}
+                title={details}
+              >
+                {details}
+              </span>
+            )}
+          </div>
+          <div
+            className={
+              list
+                ? 'flex h-6 shrink-0 items-center gap-1'
+                : 'mt-1 flex h-6 items-center justify-center gap-1'
+            }
+          >
             <button
               type="button"
               disabled={downloading}

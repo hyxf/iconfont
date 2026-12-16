@@ -1,5 +1,6 @@
 import type { IconItem } from '../models/IconSource'
 import SvgCard from './SvgCard'
+import { useIconView } from '../utils/appSettings'
 
 interface Props {
   icons: IconItem[]
@@ -22,6 +23,7 @@ export default function IconGrid({
   onToggleFavorite,
   onCopy,
 }: Props) {
+  const view = useIconView()
   if (!icons.length) {
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-ink-muted">
@@ -30,7 +32,13 @@ export default function IconGrid({
     )
   }
   return (
-    <div className="svg-grid mb-8">
+    <div
+      className={
+        view === 'grid'
+          ? 'svg-grid mb-8'
+        : 'mb-8 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+      }
+    >
       {icons.map(icon => (
         <SvgCard
           key={icon.id}
@@ -40,6 +48,7 @@ export default function IconGrid({
           favoritePending={favoritePending}
           showSource={showSource}
           showStyle={showStyle}
+          list={view === 'list'}
           onToggleFav={onToggleFavorite}
           onCopy={onCopy}
         />
