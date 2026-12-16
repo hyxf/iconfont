@@ -227,25 +227,6 @@ export default function SettingsView() {
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
             <div>
-              <h2 className="text-sm font-medium text-ink">分组分页大小</h2>
-              <p className="mt-1 text-xs text-ink-muted">每页显示的分组数量</p>
-            </div>
-            <select
-              value={pageSizes.groups}
-              onChange={event => void updatePageSize('groups', Number(event.target.value))}
-              disabled={saving}
-              aria-label="分组分页大小"
-              className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
-            >
-              {GROUP_PAGE_SIZE_OPTIONS.map(size => (
-                <option key={size} value={size}>
-                  {size} 项
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center justify-between gap-6 px-5 py-4">
-            <div>
               <h2 className="text-sm font-medium text-ink">图标展示方式</h2>
               <p className="mt-1 text-xs text-ink-muted">选择图标的展示布局</p>
             </div>
@@ -265,6 +246,25 @@ export default function SettingsView() {
             >
               <option value="grid">九宫格</option>
               <option value="list">列表</option>
+            </select>
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">分组分页大小</h2>
+              <p className="mt-1 text-xs text-ink-muted">每页显示的分组数量</p>
+            </div>
+            <select
+              value={pageSizes.groups}
+              onChange={event => void updatePageSize('groups', Number(event.target.value))}
+              disabled={saving}
+              aria-label="分组分页大小"
+              className="rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+            >
+              {GROUP_PAGE_SIZE_OPTIONS.map(size => (
+                <option key={size} value={size}>
+                  {size} 项
+                </option>
+              ))}
             </select>
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
