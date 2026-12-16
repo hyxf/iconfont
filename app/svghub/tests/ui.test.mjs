@@ -438,6 +438,141 @@ test('group detail ignores an older search response', async () => {
   }
 })
 
+test('group detail hides stale results on failure and retries', async () => {
+  const original = SvgApi.getCollectionDetail
+  let fail = false
+  SvgApi.getCollectionDetail = async (_id, _page, query) => {
+    if (fail) throw new Error('database error')
+    return {
+      id: 1,
+      sourceId: 1,
+      name: query || 'original',
+      isFavorite: 0,
+      icons: [],
+      iconsTotal: 0,
+    }
+  }
+  let current
+  function Probe() {
+    current = useGroupDetailViewModel()
+    return null
+  }
+  try {
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/groups/1'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/groups/:groupId',
+            element: React.createElement(Probe),
+          })
+        )
+      )
+    )
+    await waitFor(() => assert.equal(current.state.group?.name, 'original'))
+    fail = true
+    act(() => current.actions.updateQuery('new'))
+    await waitFor(() => assert.equal(current.state.error, true))
+    assert.equal(current.state.group, null)
+    fail = false
+    act(() => current.actions.retry())
+    await waitFor(() => assert.equal(current.state.group?.name, 'new'))
+  } finally {
+    SvgApi.getCollectionDetail = original
+  }
+})
+
+test('group detail serializes favorite writes and refreshes after completion', async () => {
+  const originalRead = SvgApi.getCollectionDetail
+  const originalWrite = SvgApi.toggleCollectionFav
+  const write = deferred()
+  let calls = 0
+  let favorite = 0
+  SvgApi.getCollectionDetail = async () => ({
+    id: 1,
+    sourceId: 1,
+    name: 'group',
+    isFavorite: favorite,
+    icons: [],
+    iconsTotal: 0,
+  })
+  SvgApi.toggleCollectionFav = async () => {
+    calls++
+    await write.promise
+    favorite = 1
+  }
+  let current
+  function Probe() {
+    current = useGroupDetailViewModel()
+    return null
+  }
+  try {
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/groups/1'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/groups/:groupId',
+            element: React.createElement(Probe),
+          })
+        )
+      )
+    )
+    await waitFor(() => assert.ok(current.state.group))
+    act(() => {
+      void current.actions.toggleGroupFav('1')
+      void current.actions.toggleGroupFav('1')
+    })
+    assert.equal(calls, 1)
+    await act(async () => write.resolve())
+    await waitFor(() => assert.equal(current.state.group?.favorited, true))
+  } finally {
+    SvgApi.getCollectionDetail = originalRead
+    SvgApi.toggleCollectionFav = originalWrite
+  }
+})
+
+test('group detail returns to a valid page when the page size changes', async () => {
+  const original = SvgApi.getCollectionDetail
+  const pages = []
+  SvgApi.getCollectionDetail = async (_id, page) => {
+    pages.push(page)
+    return { id: 1, sourceId: 1, name: 'group', isFavorite: 0, icons: [], iconsTotal: 1 }
+  }
+  let current
+  function Probe() {
+    current = useGroupDetailViewModel()
+    return null
+  }
+  try {
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/groups/1?p=4'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/groups/:groupId',
+            element: React.createElement(Probe),
+          })
+        )
+      )
+    )
+    await waitFor(() => assert.equal(current.state.group?.name, 'group'))
+    assert.deepEqual(pages, [4, 1])
+    assert.equal(current.state.svgsData.safePage, 1)
+  } finally {
+    SvgApi.getCollectionDetail = original
+  }
+})
+
 for (const [name, hook] of [
   ['groups', useGroupsViewModel],
   ['favorites', useFavoritesViewModel],

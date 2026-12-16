@@ -110,8 +110,10 @@ export function useIconSourceViewModel(source: IconSource) {
         if (source.id === 'catalog' && 'unavailableSourceIds' in iconResult) {
           excludedCatalogSources.current = iconResult.unavailableSourceIds ?? []
         }
-        const lastPage = Math.max(1, Math.ceil(iconResult.total / sizes.icons))
-        if (source.id === 'catalog' && page > lastPage) {
+        const lastPage = isGroups
+          ? Math.max(1, Math.ceil((groupResult?.total ?? 0) / sizes.groups))
+          : Math.max(1, Math.ceil(iconResult.total / sizes.icons))
+        if (!favorites && page > lastPage) {
           setParams(
             previous => {
               previous.set('p', String(lastPage))

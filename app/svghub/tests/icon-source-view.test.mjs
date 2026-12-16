@@ -29,6 +29,27 @@ const { default: IconSourceView } = await import('../src/views/IconSourceView.ts
 const { adaptLibraryIcon } = await import('../src/adapters/iconItems.ts')
 afterEach(cleanup)
 
+test('out of range library page returns to the last available page', async () => {
+  const pages = []
+  const source = {
+    id: 'sample',
+    name: 'Sample',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    listIcons: async ({ page }) => {
+      pages.push(page)
+      return { items: [], total: 3 }
+    },
+    setFavorite: async () => {},
+  }
+  const wrapper = ({ children }) =>
+    React.createElement(MemoryRouter, { initialEntries: ['/?p=4'] }, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.page, 1))
+  await waitFor(() => assert.equal(view.result.current.state.loading, false))
+  assert.deepEqual(pages, [4, 1])
+})
+
 test('third-party pages do not show a separate favorites tab', async () => {
   const icon = adaptLibraryIcon({
     id: 'phosphor:fill:heart',

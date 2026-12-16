@@ -8,6 +8,19 @@ import PageHeader from '../components/PageHeader'
 export default function GroupDetailView() {
   const { state, actions } = useGroupDetailViewModel()
 
+  if (state.error)
+    return (
+      <div
+        role="alert"
+        className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-ink-muted"
+      >
+        <span>分组加载失败</span>
+        <button type="button" onClick={actions.retry} className="text-accent hover:underline">
+          重试
+        </button>
+      </div>
+    )
+
   if (!state.group && !state.loading)
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-ink-muted">
@@ -35,6 +48,7 @@ export default function GroupDetailView() {
           {state.group && (
             <button
               type="button"
+              disabled={state.loading || state.pending}
               onClick={() => void actions.toggleGroupFav(state.group!.id)}
               aria-label={state.group.favorited ? '取消收藏分组' : '收藏分组'}
               className={`shrink-0 rounded-lg border p-1.5 transition-colors sm:p-2 ${
@@ -65,6 +79,7 @@ export default function GroupDetailView() {
                 svgs={state.svgsData.items}
                 query={state.searchQuery}
                 copiedId={state.copiedId}
+                favoritePending={state.loading || state.pending}
                 onToggleFavorite={id => void actions.toggleSvgFav(id)}
                 onCopy={actions.copySvg}
               />

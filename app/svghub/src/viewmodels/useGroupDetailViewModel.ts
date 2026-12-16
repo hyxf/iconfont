@@ -18,24 +18,39 @@ export const useGroupDetailViewModel = () => {
     (RawDbCollection & { icons: RawDbIcon[]; iconsTotal: number }) | null
   >(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [pending, setPending] = useState(false)
+  const pendingRef = useRef(false)
+  const [revision, setRevision] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('')
+  const key = JSON.stringify([groupId, page, query, pageSizes.icons])
+  const currentKey = useRef(key)
   const requestVersion = useRef(0)
 
   const fetchData = async () => {
     if (!groupId) return
     const version = ++requestVersion.current
     setLoading(true)
+    setError(false)
     try {
       const data = await SvgApi.getCollectionDetail(groupId, page, query)
       if (version !== requestVersion.current) return
+      const last = Math.max(1, Math.ceil(data.iconsTotal / pageSizes.icons))
+      if (page > last) {
+        updatePage(last)
+        return
+      }
       setGroup(data)
+      setLoadedKey(key)
     } catch {
-      if (version === requestVersion.current) addToast('加载失败', 'error')
+      if (version === requestVersion.current) setError(true)
     } finally {
       if (version === requestVersion.current) setLoading(false)
     }
   }
 
   useEffect(() => {
+    currentKey.current = key
     // Loading follows the active request, including during its first render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchData()
@@ -45,63 +60,96 @@ export const useGroupDetailViewModel = () => {
       requestVersion.current++
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupId, page, query, pageSizes.icons])
+  }, [groupId, page, query, pageSizes.icons, revision])
+
+  const activeGroup = loadedKey === key && !error ? group : null
 
   const svgsData = useMemo(
     () => ({
-      items: LogicProcessor.enrichSvgs(group?.icons || []).map(svg => ({
+      items: LogicProcessor.enrichSvgs(activeGroup?.icons || []).map(svg => ({
         ...svg,
-        groupName: group?.name,
+        groupName: activeGroup?.name,
       })),
-      total: group?.iconsTotal ?? 0,
-      totalPages: Math.ceil((group?.iconsTotal ?? 0) / pageSizes.icons),
+      total: activeGroup?.iconsTotal ?? 0,
+      totalPages: Math.ceil((activeGroup?.iconsTotal ?? 0) / pageSizes.icons),
       safePage: page,
     }),
-    [group, page, pageSizes.icons]
+    [activeGroup, page, pageSizes.icons]
   )
 
   const toggleGroupFav = async (id: string) => {
-    if (!group) return
-    const original = { ...group }
-    setGroup({ ...group, isFavorite: group.isFavorite ? 0 : 1 })
+    if (!activeGroup || loading || pendingRef.current) return
+    pendingRef.current = true
+    setPending(true)
+    requestVersion.current++
+    const original = activeGroup.isFavorite
+    setGroup(current =>
+      current ? { ...current, isFavorite: current.isFavorite ? 0 : 1 } : current
+    )
     try {
       await SvgApi.toggleCollectionFav(id)
     } catch {
-      setGroup(original)
+      if (currentKey.current === key)
+        setGroup(current => (current ? { ...current, isFavorite: original } : current))
       addToast('操作失败', 'error')
+    } finally {
+      pendingRef.current = false
+      setPending(false)
+      setRevision(current => current + 1)
     }
   }
 
   const toggleSvgFav = async (id: string) => {
-    if (!group) return
-    const originalIcons = [...group.icons]
-    setGroup({
-      ...group,
-      icons: group.icons.map((i: RawDbIcon) =>
-        i.id.toString() === id ? { ...i, isFavorite: i.isFavorite ? 0 : 1 } : i
-      ),
-    })
+    if (!activeGroup || loading || pendingRef.current) return
+    pendingRef.current = true
+    setPending(true)
+    requestVersion.current++
+    const original = activeGroup.icons.find(icon => icon.id.toString() === id)?.isFavorite
+    setGroup(
+      current =>
+        current && {
+          ...current,
+          icons: current.icons.map((i: RawDbIcon) =>
+            i.id.toString() === id ? { ...i, isFavorite: i.isFavorite ? 0 : 1 } : i
+          ),
+        }
+    )
     try {
       await SvgApi.toggleIconFav(id)
     } catch {
-      setGroup({ ...group, icons: originalIcons })
+      if (currentKey.current === key)
+        setGroup(
+          current =>
+            current && {
+              ...current,
+              icons: current.icons.map(icon =>
+                icon.id.toString() === id ? { ...icon, isFavorite: original ?? 0 } : icon
+              ),
+            }
+        )
       addToast('网络错误', 'error')
+    } finally {
+      pendingRef.current = false
+      setPending(false)
+      setRevision(current => current + 1)
     }
   }
 
   return {
     state: {
-      group: group
+      group: activeGroup
         ? {
-            ...group,
-            id: group.sourceId.toString(),
-            count: group.iconsTotal,
-            favorited: !!group.isFavorite,
+            ...activeGroup,
+            id: activeGroup.sourceId.toString(),
+            count: activeGroup.iconsTotal,
+            favorited: !!activeGroup.isFavorite,
           }
         : null,
       svgsData,
       searchQuery: query,
-      loading,
+      loading: loading || (!error && loadedKey !== key),
+      error,
+      pending,
       copiedId,
     },
     actions: {
@@ -110,6 +158,7 @@ export const useGroupDetailViewModel = () => {
       toggleSvgFav,
       toggleGroupFav,
       copySvg,
+      retry: () => setRevision(current => current + 1),
     },
   }
 }
