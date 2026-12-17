@@ -1,4 +1,4 @@
-import { LoaderCircle, Search, X } from 'lucide-react'
+import { Grid2X2, List, LoaderCircle, Search, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import {
   createContext,
@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
+import { setIconView, useIconView } from '../utils/appSettings'
+import { useAppStore } from '../stores/useAppStore'
 
 interface Props {
   searchQuery: string
@@ -103,6 +105,9 @@ export function SearchToolbar() {
   const registration = useSyncExternalStore(context.subscribe, context.get, context.get)
   const location = useLocation()
   const [params] = useSearchParams()
+  const iconView = useIconView()
+  const [savingView, setSavingView] = useState(false)
+  const addToast = useAppStore(state => state.addToast)
   const searchable =
     location.pathname === '/catalog' ||
     location.pathname === '/groups' ||
@@ -110,12 +115,36 @@ export function SearchToolbar() {
     location.pathname === '/favorites' ||
     location.pathname.startsWith('/libraries/')
   const active = registration?.path === location.pathname ? registration : null
+  const groupList =
+    (location.pathname === '/groups' || location.pathname === '/favorites') &&
+    params.get('tab') === 'groups'
   return (
     <div
       id="search-slot"
-      className="flex h-full w-[min(280px,45%)] shrink-0 items-center justify-end"
+      className="flex h-full w-[min(320px,50%)] shrink-0 items-center justify-end gap-2"
     >
-      <div className="w-full" hidden={!searchable || !active}>
+      {searchable && active && !groupList && (
+        <button
+          type="button"
+          aria-label={iconView === 'grid' ? '切换到列表视图' : '切换到九宫格视图'}
+          title={iconView === 'grid' ? '切换到列表视图' : '切换到九宫格视图'}
+          disabled={savingView}
+          onClick={() => {
+            setSavingView(true)
+            void setIconView(iconView === 'grid' ? 'list' : 'grid')
+              .catch(() => addToast('保存图标展示方式失败，请重试', 'error'))
+              .finally(() => setSavingView(false))
+          }}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-canvas hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+        >
+          {iconView === 'grid' ? (
+            <List aria-hidden="true" className="h-4 w-4" />
+          ) : (
+            <Grid2X2 aria-hidden="true" className="h-4 w-4" />
+          )}
+        </button>
+      )}
+      <div className="min-w-0 flex-1" hidden={!searchable || !active}>
         <SearchField
           pageKey={location.pathname}
           searchQuery={params.get('q') ?? ''}

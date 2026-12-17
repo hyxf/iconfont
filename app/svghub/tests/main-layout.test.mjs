@@ -12,6 +12,7 @@ for (const key of [
   'Element',
   'Node',
   'MutationObserver',
+  'Event',
 ]) {
   Object.defineProperty(globalThis, key, {
     value: dom.window[key],
@@ -26,7 +27,54 @@ const { render, fireEvent, waitFor, cleanup } = await import('@testing-library/r
 const { MemoryRouter, Routes, Route } = await import('react-router')
 const { default: MainLayout } = await import('../src/views/MainLayout.tsx')
 const { default: PageHeader } = await import('../src/components/PageHeader.tsx')
+const { useIconView, setIconView } = await import('../src/utils/appSettings.ts')
 afterEach(cleanup)
+
+test('toolbar switches the shared icon view setting', async () => {
+  const values = new Map()
+  function Page() {
+    const mode = useIconView()
+    return React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(PageHeader, { searchQuery: '', onSearch() {} }),
+      React.createElement('p', null, `mode:${mode}`)
+    )
+  }
+  const view = render(
+    React.createElement(
+      MemoryRouter,
+      { initialEntries: ['/catalog'] },
+      React.createElement(
+        Routes,
+        null,
+        React.createElement(
+          Route,
+          { element: React.createElement(MainLayout) },
+          React.createElement(Route, { path: '/catalog', element: React.createElement(Page) })
+        )
+      )
+    )
+  )
+  window.__TAURI_INTERNALS__ = {
+    async invoke(command, args) {
+      if (command === 'plugin:store|load') return 1
+      if (command === 'plugin:store|get') return [values.get(args.key), values.has(args.key)]
+      if (command === 'plugin:store|set') return void values.set(args.key, args.value)
+      if (command === 'plugin:store|save') return
+      throw new Error(`unexpected command: ${command}`)
+    },
+  }
+  try {
+    fireEvent.click(view.getByRole('button', { name: '切换到列表视图' }))
+    await waitFor(() => assert.ok(view.getByText('mode:list')))
+    assert.equal(values.get('iconView'), 'list')
+    await React.act(async () => setIconView('grid'))
+    assert.ok(view.getByRole('button', { name: '切换到列表视图' }))
+  } finally {
+    delete window.__TAURI_INTERNALS__
+  }
+})
 
 test('sidebar navigation preserves the page search and settings routes', async () => {
   let searched = ''
