@@ -382,7 +382,7 @@ export function useIconSourceViewModel(source: IconSource) {
       total,
       totalPages: Math.ceil(total / pageSize),
       loading: listLoading,
-      searchLoading: listLoading && (loadedQuery === null || loadedQuery !== query),
+      searchLoading: listLoading && loadedQuery !== null && loadedQuery !== query,
       error: listError,
       copiedId,
       pending,

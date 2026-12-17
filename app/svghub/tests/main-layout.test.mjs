@@ -48,6 +48,15 @@ test('sidebar navigation preserves the page search and settings routes', async (
           { element: React.createElement(MainLayout) },
           React.createElement(Route, { path: '/catalog', element: page }),
           React.createElement(Route, {
+            path: '/libraries/lucide',
+            element: React.createElement(PageHeader, {
+              searchQuery: '',
+              onSearch: value => {
+                searched = `lucide:${value}`
+              },
+            }),
+          }),
+          React.createElement(Route, {
             path: '/settings',
             element: React.createElement('p', null, 'settings content'),
           })
@@ -60,9 +69,18 @@ test('sidebar navigation preserves the page search and settings routes', async (
     '主导航'
   )
   const input = await view.findByRole('textbox', { name: '搜索名称' })
+  const searchIcon = input.parentElement.querySelector('svg')
   fireEvent.change(input, { target: { value: 'heart' } })
   fireEvent.keyDown(input, { key: 'Enter' })
   assert.equal(searched, 'heart')
+  fireEvent.click(view.getByRole('link', { name: 'Lucide' }))
+  const nextInput = await view.findByRole('textbox', { name: '搜索名称' })
+  assert.equal(nextInput, input)
+  assert.equal(nextInput.parentElement.querySelector('svg'), searchIcon)
+  assert.equal(nextInput.value, '')
+  fireEvent.change(nextInput, { target: { value: 'star' } })
+  fireEvent.keyDown(nextInput, { key: 'Enter' })
+  assert.equal(searched, 'lucide:star')
   fireEvent.click(view.getByRole('link', { name: '设置' }))
   await waitFor(() => assert.ok(view.getByText('settings content')))
   assert.equal(view.queryByRole('textbox', { name: '搜索名称' }), null)
@@ -90,4 +108,40 @@ test('group details reached from favorites highlight favorites', () => {
   )
   assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('aria-current'), 'page')
   assert.equal(view.getByRole('heading', { level: 1 }).textContent, '分组详情')
+})
+
+test('search is hidden when a page no longer registers a search handler', async () => {
+  function Detail() {
+    const [failed, setFailed] = React.useState(false)
+    return failed
+      ? React.createElement('p', { role: 'alert' }, '加载失败')
+      : React.createElement(
+          React.Fragment,
+          null,
+          React.createElement(PageHeader, { searchQuery: '', onSearch() {} }),
+          React.createElement('button', { onClick: () => setFailed(true) }, '模拟失败')
+        )
+  }
+  const view = render(
+    React.createElement(
+      MemoryRouter,
+      { initialEntries: ['/groups/1'] },
+      React.createElement(
+        Routes,
+        null,
+        React.createElement(
+          Route,
+          { element: React.createElement(MainLayout) },
+          React.createElement(Route, {
+            path: '/groups/:groupId',
+            element: React.createElement(Detail),
+          })
+        )
+      )
+    )
+  )
+  assert.ok(await view.findByRole('textbox', { name: '搜索名称' }))
+  fireEvent.click(view.getByRole('button', { name: '模拟失败' }))
+  assert.ok(view.getByRole('alert'))
+  assert.equal(view.queryByRole('textbox', { name: '搜索名称' }), null)
 })

@@ -23,6 +23,7 @@ export const useGroupDetailViewModel = () => {
   const pendingRef = useRef(false)
   const [revision, setRevision] = useState(0)
   const [loadedKey, setLoadedKey] = useState('')
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
   const key = JSON.stringify([groupId, page, query, pageSizes.icons])
   const currentKey = useRef(key)
   const requestVersion = useRef(0)
@@ -42,6 +43,7 @@ export const useGroupDetailViewModel = () => {
       }
       setGroup(data)
       setLoadedKey(key)
+      setLoadedQuery(query)
     } catch {
       if (version === requestVersion.current) setError(true)
     } finally {
@@ -148,6 +150,7 @@ export const useGroupDetailViewModel = () => {
       svgsData,
       searchQuery: query,
       loading: loading || (!error && loadedKey !== key),
+      searchLoading: !error && loadedQuery !== null && loadedQuery !== query,
       error,
       pending,
       copiedId,

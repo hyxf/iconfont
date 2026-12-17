@@ -37,7 +37,7 @@ export default function GroupDetailView() {
       <PageHeader
         searchQuery={state.searchQuery}
         onSearch={actions.updateQuery}
-        loading={state.loading}
+        loading={state.searchLoading}
       />
 
       <div className="border-b border-line bg-canvas">

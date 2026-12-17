@@ -458,6 +458,27 @@ test('a group query failure does not hide third-party favorites', async () => {
   }
 })
 
+test('initial page loading keeps the search indicator stable', async () => {
+  let finish
+  const source = {
+    id: 'indicator',
+    name: 'Indicator',
+    defaultStyle: 'outline',
+    styles: [{ id: 'outline', label: 'Outline' }],
+    listIcons: () =>
+      new Promise(resolve => {
+        finish = resolve
+      }),
+    setFavorite: async () => {},
+  }
+  const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.ok(finish))
+  assert.equal(view.result.current.state.loading, true)
+  assert.equal(view.result.current.state.searchLoading, false)
+  await act(async () => finish({ items: [], total: 0 }))
+})
+
 test('favorite refresh keeps the search indicator stable while a new search shows loading', async () => {
   let finishRefresh
   let saved = false

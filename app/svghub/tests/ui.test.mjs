@@ -454,6 +454,7 @@ test('group detail ignores an older search response', async () => {
       )
     )
     await waitFor(() => assert.equal(requests.length, 1))
+    assert.equal(current.state.searchLoading, false)
     act(() => current.actions.updateQuery('new'))
     await waitFor(() => assert.equal(requests.length, 2))
     await act(async () =>

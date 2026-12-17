@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { Blocks, FolderOpen, Heart, Images, Library, Plug, Settings, Sparkles } from 'lucide-react'
 import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
+import { SearchProvider, SearchToolbar } from '../components/PageHeader'
 
 const primary = [
   { to: '/catalog', label: '图标库', icon: Images },
@@ -72,46 +73,45 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="flex h-full overflow-hidden bg-canvas text-ink">
-      <aside className="flex w-52 shrink-0 flex-col border-r border-line bg-[#f2f2ef] max-sm:w-40">
-        <Link
-          to="/catalog"
-          className="flex h-14 shrink-0 items-center gap-2 px-5 text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white">
-            <Images aria-hidden="true" className="h-4 w-4" />
-          </span>
-          <span>SVG Hub</span>
-        </Link>
-        <nav
-          aria-label="主导航"
-          className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-3"
-        >
-          <div className="space-y-0.5">{primary.map(navItem)}</div>
-          <p className="px-3 pb-1 pt-6 text-xs font-medium text-ink-muted">第三方图库</p>
-          <div className="space-y-0.5">{libraries.map(navItem)}</div>
-          {mcpTabVisible && <div className="mt-4">{navItem(mcp)}</div>}
-          <div className="mt-auto pt-6">{navItem(settings)}</div>
-        </nav>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 sm:px-6">
-          <h1 className="truncate text-sm font-semibold text-ink">{title}</h1>
-          <div
-            id="search-slot"
-            className="flex h-full w-[min(280px,45%)] shrink-0 items-center justify-end"
-          />
-        </header>
-        <main
-          id="scroll-root"
-          className="content-container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto scroll-smooth"
-        >
-          <div className="flex min-h-full min-w-0 flex-1 flex-col">
-            <Outlet />
-          </div>
-        </main>
+    <SearchProvider>
+      <div className="flex h-full overflow-hidden bg-canvas text-ink">
+        <aside className="flex w-52 shrink-0 flex-col border-r border-line bg-[#f2f2ef] max-sm:w-40">
+          <Link
+            to="/catalog"
+            className="flex h-14 shrink-0 items-center gap-2 px-5 text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white">
+              <Images aria-hidden="true" className="h-4 w-4" />
+            </span>
+            <span>SVG Hub</span>
+          </Link>
+          <nav
+            aria-label="主导航"
+            className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-3"
+          >
+            <div className="space-y-0.5">{primary.map(navItem)}</div>
+            <p className="px-3 pb-1 pt-6 text-xs font-medium text-ink-muted">第三方图库</p>
+            <div className="space-y-0.5">{libraries.map(navItem)}</div>
+            {mcpTabVisible && <div className="mt-4">{navItem(mcp)}</div>}
+            <div className="mt-auto pt-6">{navItem(settings)}</div>
+          </nav>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 sm:px-6">
+            <h1 className="truncate text-sm font-semibold text-ink">{title}</h1>
+            <SearchToolbar />
+          </header>
+          <main
+            id="scroll-root"
+            className="content-container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto scroll-smooth"
+          >
+            <div className="flex min-h-full min-w-0 flex-1 flex-col">
+              <Outlet />
+            </div>
+          </main>
+        </div>
+        <ToastContainer />
       </div>
-      <ToastContainer />
-    </div>
+    </SearchProvider>
   )
 }
