@@ -1,12 +1,16 @@
 import { Star, ChevronRight, XCircle } from 'lucide-react'
 import { useGroupDetailViewModel } from '../viewmodels/useGroupDetailViewModel'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import SvgGrid from '../components/SvgGrid'
 import Pagination from '../components/Pagination'
 import PageHeader from '../components/PageHeader'
 
 export default function GroupDetailView() {
   const { state, actions } = useGroupDetailViewModel()
+  const [params] = useSearchParams()
+  const returnTo = params.get('returnTo')
+  const returnPath =
+    returnTo && /^\/(?:groups|favorites)(?:\?|$)/.test(returnTo) ? returnTo : '/groups?tab=groups'
 
   if (state.error)
     return (
@@ -39,7 +43,7 @@ export default function GroupDetailView() {
       <div className="border-b border-line bg-canvas">
         <div className="flex w-full items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
           <div className="flex min-w-0 items-center gap-2 truncate text-xs text-ink-muted">
-            <Link to="/groups?tab=groups" className="shrink-0 transition-colors hover:text-accent">
+            <Link to={returnPath} className="shrink-0 transition-colors hover:text-accent">
               分组
             </Link>
             <ChevronRight size={12} className="shrink-0" />

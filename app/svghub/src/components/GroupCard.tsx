@@ -1,5 +1,5 @@
 import { Folder, Star, ArrowUpRight } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import type { SvgGroup } from '../models/AppModel'
 import HighlightedText from './HighlightedText'
 
@@ -10,10 +10,12 @@ interface Props {
 }
 
 export default function GroupCard({ group, onToggleFav, searchQuery = '' }: Props) {
+  const location = useLocation()
+  const returnTo = `${location.pathname}${location.search}`
   return (
     <article className="group/card relative flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
       <Link
-        to={`/groups/${group.id}`}
+        to={{ pathname: `/groups/${group.id}`, search: `?${new URLSearchParams({ returnTo })}` }}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Folder

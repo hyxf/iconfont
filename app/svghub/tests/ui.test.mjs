@@ -35,6 +35,51 @@ const { useFavoritesViewModel } = await import('../src/viewmodels/useFavoritesVi
 const { useGroupDetailViewModel } = await import('../src/viewmodels/useGroupDetailViewModel.ts')
 const { default: SettingsView } = await import('../src/views/SettingsView.tsx')
 const { default: McpView } = await import('../src/views/McpView.tsx')
+const { default: GroupCard } = await import('../src/components/GroupCard.tsx')
+const { default: GroupDetailView } = await import('../src/views/GroupDetailView.tsx')
+
+test('group detail returns to its originating group list with search and page', async () => {
+  const original = SvgApi.getCollectionDetail
+  SvgApi.getCollectionDetail = async () => ({
+    id: 1,
+    sourceId: 1,
+    name: 'Sample',
+    isFavorite: 1,
+    icons: [],
+    iconsTotal: 0,
+  })
+  try {
+    for (const path of ['/favorites?tab=groups&q=cat&p=2', '/groups?tab=groups&q=cat&p=2']) {
+      const group = { id: '1', name: 'Sample', count: 0, favorited: true }
+      const view = render(
+        React.createElement(
+          MemoryRouter,
+          { initialEntries: [path] },
+          React.createElement(
+            Routes,
+            null,
+            React.createElement(Route, {
+              path: path.startsWith('/favorites') ? '/favorites' : '/groups',
+              element: React.createElement(GroupCard, { group, onToggleFav() {} }),
+            }),
+            React.createElement(Route, {
+              path: '/groups/:groupId',
+              element: React.createElement(GroupDetailView),
+            })
+          )
+        )
+      )
+      await act(async () => fireEvent.click(view.getByRole('link', { name: /Sample/ })))
+      await waitFor(() => assert.ok(view.getByRole('link', { name: '分组' })))
+      assert.equal(view.getByRole('link', { name: '分组' }).getAttribute('href'), path)
+      await act(async () => fireEvent.click(view.getByRole('link', { name: '分组' })))
+      assert.ok(view.getByRole('link', { name: /Sample/ }))
+      view.unmount()
+    }
+  } finally {
+    SvgApi.getCollectionDetail = original
+  }
+})
 
 test('MCP page starts and stops the local service and displays its address', async () => {
   let running = false
