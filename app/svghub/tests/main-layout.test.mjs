@@ -76,6 +76,32 @@ test('toolbar switches the shared icon view setting', async () => {
   }
 })
 
+test('group tabs reserve the view toggle space so the search field does not shift', async () => {
+  const view = render(
+    React.createElement(
+      MemoryRouter,
+      { initialEntries: ['/groups?tab=groups'] },
+      React.createElement(
+        Routes,
+        null,
+        React.createElement(
+          Route,
+          { element: React.createElement(MainLayout) },
+          React.createElement(Route, {
+            path: '/groups',
+            element: React.createElement(PageHeader, { searchQuery: '', onSearch() {} }),
+          })
+        )
+      )
+    )
+  )
+
+  const searchSlot = view.container.querySelector('#search-slot')
+  assert.ok(searchSlot.querySelector('[aria-hidden="true"].h-9.w-9.shrink-0'))
+  assert.ok(view.getByRole('textbox', { name: '搜索名称' }))
+  assert.equal(view.queryByRole('button', { name: '切换到列表视图' }), null)
+})
+
 test('sidebar navigation preserves the page search and settings routes', async () => {
   let searched = ''
   const page = React.createElement(PageHeader, {

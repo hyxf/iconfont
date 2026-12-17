@@ -144,6 +144,7 @@ export function SearchToolbar() {
           )}
         </button>
       )}
+      {searchable && active && groupList && <span aria-hidden="true" className="h-9 w-9 shrink-0" />}
       <div className="min-w-0 flex-1" hidden={!searchable || !active}>
         <SearchField
           pageKey={location.pathname}
