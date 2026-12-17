@@ -43,6 +43,15 @@ async fn mcp_stop(manager: tauri::State<'_, mcp::McpManager>) -> Result<(), Stri
     manager.stop().await
 }
 
+#[tauri::command]
+fn set_devtools_enabled(enabled: bool, window: tauri::WebviewWindow) {
+    if enabled {
+        window.open_devtools();
+    } else {
+        window.close_devtools();
+    }
+}
+
 #[derive(Default)]
 struct DataDirectory(Mutex<Option<PathBuf>>);
 
@@ -499,7 +508,8 @@ pub fn run() {
             set_library_favorite,
             mcp_status,
             mcp_start,
-            mcp_stop
+            mcp_stop,
+            set_devtools_enabled
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

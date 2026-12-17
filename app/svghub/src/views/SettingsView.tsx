@@ -19,15 +19,19 @@ import {
   useMcpTabVisible,
   setIconView,
   useIconView,
+  setDevtoolsEnabled,
+  useDevtoolsEnabled,
 } from '../utils/appSettings'
 
 export default function SettingsView() {
   const pageSizes = usePageSizes()
   const mcpTabVisible = useMcpTabVisible()
   const iconView = useIconView()
+  const devtoolsEnabled = useDevtoolsEnabled()
   const [, setSearchParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
   const [savingMcpVisibility, setSavingMcpVisibility] = useState(false)
+  const [savingDevtools, setSavingDevtools] = useState(false)
   const [error, setError] = useState('')
   const [directoryBusy, setDirectoryBusy] = useState(false)
   const [directory, setDirectory] = useState(() => getConfiguredDataDirectory())
@@ -164,6 +168,24 @@ export default function SettingsView() {
     }
   }
 
+  async function updateDevtools(enabled: boolean) {
+    setSavingDevtools(true)
+    setError('')
+    try {
+      await invoke('set_devtools_enabled', { enabled })
+      await setDevtoolsEnabled(enabled)
+    } catch (reason) {
+      try {
+        await invoke('set_devtools_enabled', { enabled: !enabled })
+      } catch {
+        // Keep the original failure message; the setting can be retried here.
+      }
+      setError(`无法${enabled ? '打开' : '关闭'}开发者工具：${String(reason)}`)
+    } finally {
+      setSavingDevtools(false)
+    }
+  }
+
   return (
     <section className="flex w-full flex-col items-center px-4 py-8">
       <div className="w-full max-w-2xl">
@@ -224,6 +246,20 @@ export default function SettingsView() {
               <p className="mt-1 text-xs text-ink-muted">登录系统后自动启动 SVG Hub</p>
             </div>
             <AutostartToggle showText={false} />
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">开发者工具</h2>
+              <p className="mt-1 text-xs text-ink-muted">打开或关闭当前窗口的页面检查器</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={devtoolsEnabled}
+              onChange={event => void updateDevtools(event.target.checked)}
+              disabled={savingDevtools}
+              aria-label="开发者工具"
+              className="h-4 w-4 accent-accent"
+            />
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
             <div>

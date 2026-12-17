@@ -10,6 +10,7 @@ export type PageSizes = typeof DEFAULT_PAGE_SIZES
 const STORE_KEY = 'pageSizes'
 const CHANGE_EVENT = 'svghub:page-sizes-changed'
 const MCP_TAB_VISIBLE_KEY = 'mcpTabVisible'
+const DEVTOOLS_ENABLED_KEY = 'devtoolsEnabled'
 
 function isOption(value: unknown, options: number[]): value is number {
   return typeof value === 'number' && options.includes(value)
@@ -33,6 +34,7 @@ let writes: Promise<void> = Promise.resolve()
 let dataDirectory: string | null = null
 let mcpTabVisible = true
 let iconView: 'grid' | 'list' = 'grid'
+let devtoolsEnabled = false
 
 function getSettingsStore() {
   return (storePromise ??= load('settings.json', { autoSave: false }).catch(error => {
@@ -47,7 +49,9 @@ async function loadSettings(): Promise<void> {
   const savedDirectory = await store.get<unknown>('dataDirectory')
   const savedMcpTabVisible = await store.get<unknown>(MCP_TAB_VISIBLE_KEY)
   const savedIconView = await store.get<unknown>('iconView')
+  const savedDevtoolsEnabled = await store.get<unknown>(DEVTOOLS_ENABLED_KEY)
   iconView = savedIconView === 'list' ? 'list' : 'grid'
+  devtoolsEnabled = savedDevtoolsEnabled === true
   dataDirectory = typeof savedDirectory === 'string' && savedDirectory ? savedDirectory : null
   mcpTabVisible = savedMcpTabVisible !== false
   const initial = normalizePageSizes(saved)
@@ -164,6 +168,27 @@ export function getMcpTabVisible(): boolean {
   return mcpTabVisible
 }
 
+export function getDevtoolsEnabled(): boolean {
+  return devtoolsEnabled
+}
+
+export function setDevtoolsEnabled(enabled: boolean): Promise<void> {
+  return enqueueWrite(async () => {
+    const store = await getSettingsStore()
+    const previous = await store.get<unknown>(DEVTOOLS_ENABLED_KEY)
+    await store.set(DEVTOOLS_ENABLED_KEY, enabled)
+    try {
+      await store.save()
+    } catch (error) {
+      if (previous === undefined) await store.delete(DEVTOOLS_ENABLED_KEY)
+      else await store.set(DEVTOOLS_ENABLED_KEY, previous)
+      throw error
+    }
+    devtoolsEnabled = enabled
+    window.dispatchEvent(new Event(CHANGE_EVENT))
+  })
+}
+
 export function setMcpTabVisible(visible: boolean): Promise<void> {
   return enqueueWrite(async () => {
     const store = await getSettingsStore()
@@ -192,6 +217,10 @@ export function usePageSizes(): PageSizes {
 
 export function useMcpTabVisible(): boolean {
   return useSyncExternalStore(subscribe, getMcpTabVisible, () => true)
+}
+
+export function useDevtoolsEnabled(): boolean {
+  return useSyncExternalStore(subscribe, getDevtoolsEnabled, () => false)
 }
 
 export function setIconView(next: 'grid' | 'list'): Promise<void> {

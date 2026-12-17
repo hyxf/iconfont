@@ -12,6 +12,7 @@ import { getDatabase } from './api'
 import { isEnabled } from '@tauri-apps/plugin-autostart'
 import {
   getMcpSettings,
+  getDevtoolsEnabled,
   initializeSettings,
   saveAutostart,
   setDataDirectory,
@@ -45,6 +46,13 @@ export default function App() {
   useEffect(() => {
     let active = true
     const settings = initializeSettings().then(async () => {
+      if (getDevtoolsEnabled()) {
+        try {
+          await invoke('set_devtools_enabled', { enabled: true })
+        } catch (error) {
+          console.error('打开开发者工具失败', error)
+        }
+      }
       // A system permission failure should not prevent the icon library from opening.
       try {
         await saveAutostart(await isEnabled())
