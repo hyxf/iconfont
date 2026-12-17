@@ -29,8 +29,8 @@ export default function MainLayout() {
     location.pathname.startsWith('/groups/') && /^\/favorites(?:\?|$)/.test(returnTo ?? '')
       ? '/favorites'
       : [...primary, ...libraries, mcp, settings].find(
-          item => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
-        )?.to
+        item => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+      )?.to
   const title = location.pathname.startsWith('/groups/')
     ? '分组详情'
     : ([...primary, ...libraries, mcp, settings].find(item => item.to === activePath)?.label ??
@@ -60,11 +60,10 @@ export default function MainLayout() {
         key={item.to}
         to={item.to}
         aria-current={selected ? 'page' : undefined}
-        className={`flex min-h-9 items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
-          selected
-            ? 'bg-accent-soft font-medium text-accent'
-            : 'text-ink-secondary hover:bg-black/5'
-        }`}
+        className={`flex min-h-9 items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${selected
+          ? 'bg-accent-soft font-medium text-accent'
+          : 'text-ink-secondary hover:bg-black/5'
+          }`}
       >
         <Icon aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.7} />
         <span className="truncate">{item.label}</span>
@@ -87,7 +86,7 @@ export default function MainLayout() {
           </Link>
           <nav
             aria-label="主导航"
-            className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-3"
+            className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pt-4 pb-3"
           >
             <div className="space-y-0.5">{primary.map(navItem)}</div>
             <p className="px-3 pb-1 pt-6 text-xs font-medium text-ink-muted">第三方图库</p>
