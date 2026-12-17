@@ -13,7 +13,7 @@ export default function GroupCard({ group, onToggleFav, searchQuery = '' }: Prop
   const location = useLocation()
   const returnTo = `${location.pathname}${location.search}`
   return (
-    <article className="group/card relative flex min-h-[90px] min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
+    <article className="group/card relative flex min-h-22.5 min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
       <Link
         to={{ pathname: `/groups/${group.id}`, search: `?${new URLSearchParams({ returnTo })}` }}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
