@@ -19,7 +19,7 @@ export default function GroupCard({ group, onToggleFav, searchQuery = '' }: Prop
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Folder
-          className="h-[18px] w-[18px] shrink-0 text-ink-muted transition-colors group-hover/card:text-accent"
+          className="h-9 w-9 shrink-0 text-ink-muted transition-colors group-hover/card:text-accent"
           strokeWidth={1.5}
         />
         <div className="min-w-0 flex-1">
