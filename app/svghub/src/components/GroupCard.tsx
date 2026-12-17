@@ -37,10 +37,11 @@ export default function GroupCard({ group, onToggleFav, searchQuery = '' }: Prop
           type="button"
           onClick={() => onToggleFav(group.id)}
           aria-label={group.favorited ? '取消收藏分组' : '收藏分组'}
-          className={`rounded-md p-1.5 transition-colors ${group.favorited ? 'text-accent' : 'text-ink-muted hover:bg-canvas hover:text-accent'}`}
+          aria-pressed={group.favorited}
+          className={`flex h-7 w-7 items-center justify-center rounded-md border border-line-subtle bg-white transition-colors hover:bg-canvas ${group.favorited ? 'text-accent' : 'text-ink-muted hover:text-accent'}`}
           title={group.favorited ? '取消收藏' : '收藏分组'}
         >
-          <Star className={`h-4 w-4 ${group.favorited ? 'fill-current' : ''}`} />
+          <Star className={`h-3.5 w-3.5 ${group.favorited ? 'fill-current' : ''}`} />
         </button>
       </div>
     </article>
