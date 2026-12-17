@@ -5,7 +5,7 @@ import { prepareSvg } from '../utils/svgExport'
 import { saveBlob } from '../api/localFiles'
 
 export function useIconCardViewModel(svg: IconItem) {
-  const [downloading, setDownloading] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string>()
   const [previewFailed, setPreviewFailed] = useState(false)
   const addToast = useAppStore(state => state.addToast)
@@ -38,8 +38,8 @@ export function useIconCardViewModel(svg: IconItem) {
     }
   }, [readPreview, svg.previewUrl])
 
-  async function downloadOriginal() {
-    setDownloading(true)
+  async function saveOriginal() {
+    setSaving(true)
     try {
       const content = await svg.readOriginal()
       const filename = svg.name.toLowerCase().endsWith('.svg') ? svg.name : `${svg.name}.svg`
@@ -47,17 +47,17 @@ export function useIconCardViewModel(svg: IconItem) {
         addToast('已保存原始 SVG', 'success')
       }
     } catch {
-      addToast('原始 SVG 下载失败', 'error')
+      addToast('原始 SVG 保存失败', 'error')
     } finally {
-      setDownloading(false)
+      setSaving(false)
     }
   }
 
   return {
-    downloading,
+    saving,
     previewUrl: svg.previewUrl || previewUrl,
     previewFailed,
     setPreviewFailed,
-    downloadOriginal,
+    saveOriginal,
   }
 }

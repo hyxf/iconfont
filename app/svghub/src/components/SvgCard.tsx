@@ -1,4 +1,4 @@
-import { Check, Copy, Download, Pencil, Star } from 'lucide-react'
+import { Check, Copy, Pencil, Save, Star } from 'lucide-react'
 import { useState } from 'react'
 import type { IconItem } from '../models/IconSource'
 import { useIconCardViewModel } from '../viewmodels/useIconCardViewModel'
@@ -29,7 +29,7 @@ export default function SvgCard({
   list = false,
 }: Props) {
   const [showDownload, setShowDownload] = useState(false)
-  const { downloading, previewUrl, previewFailed, setPreviewFailed, downloadOriginal } =
+  const { saving, previewUrl, previewFailed, setPreviewFailed, saveOriginal } =
     useIconCardViewModel(svg)
   const details = [
     (showSource || list) && (svg.sourceName ?? svg.sourceLabel),
@@ -122,13 +122,13 @@ export default function SvgCard({
           >
             <button
               type="button"
-              disabled={downloading}
-              onClick={() => void downloadOriginal()}
-              aria-label={downloading ? '正在下载 SVG' : '下载 SVG'}
-              title={downloading ? '正在下载' : '下载 SVG'}
+              disabled={saving}
+              onClick={() => void saveOriginal()}
+              aria-label={saving ? '正在保存 SVG' : '保存 SVG'}
+              title={saving ? '正在保存' : '保存 SVG'}
               className="flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:bg-canvas hover:text-accent disabled:opacity-50"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Save className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
