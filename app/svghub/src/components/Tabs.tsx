@@ -19,18 +19,16 @@ export default function Tabs<T extends string>({ activeTab, tabs, onChange }: Pr
           type="button"
           onClick={() => onChange(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
-          className={`relative flex w-30 shrink-0 items-center justify-center gap-2 whitespace-nowrap py-3 text-sm transition-colors ${
-            activeTab === tab.key
+          className={`relative flex w-30 shrink-0 items-center justify-center gap-2 whitespace-nowrap py-2 text-sm transition-colors ${activeTab === tab.key
               ? 'font-medium text-ink'
               : 'text-ink-muted hover:text-ink-secondary'
-          }`}
+            }`}
         >
           <span>{tab.label}</span>
           {tab.count !== undefined && (
             <span
-              className={`text-xs tabular-nums transition-colors ${
-                activeTab === tab.key ? 'text-accent' : 'text-ink-muted'
-              }`}
+              className={`text-xs tabular-nums transition-colors ${activeTab === tab.key ? 'text-accent' : 'text-ink-muted'
+                }`}
             >
               {tab.count.toLocaleString('en-US')}
             </span>
