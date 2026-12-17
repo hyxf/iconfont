@@ -41,7 +41,7 @@ export default function GroupDetailView() {
       />
 
       <div className="border-b border-line bg-canvas">
-        <div className="flex w-full items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
+        <div className="flex w-full items-center justify-between gap-4 px-2 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2 truncate text-xs text-ink-muted">
             <Link to={returnPath} className="shrink-0 transition-colors hover:text-accent">
               分组
@@ -70,7 +70,7 @@ export default function GroupDetailView() {
         </div>
       </div>
 
-      <div className="flex min-h-0 w-full flex-1 flex-col px-4 py-3 sm:px-8 sm:py-4">
+      <div className="flex min-h-0 w-full flex-1 flex-col px-2 py-3 sm:px-4 sm:py-4">
         {state.svgsData.total === 0 && !state.loading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-ink-muted">
             <XCircle className="h-8 w-8" strokeWidth={1.5} />

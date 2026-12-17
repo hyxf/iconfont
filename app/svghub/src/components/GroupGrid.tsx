@@ -11,7 +11,7 @@ export default function GroupGrid({ groups, query, onToggleFavorite }: Props) {
   if (groups.length === 0) return <EmptyState>未找到匹配的分组</EmptyState>
 
   return (
-    <div className="adaptive-grid mb-8 gap-3">
+    <div className="adaptive-grid mx-1 mb-5 gap-3">
       {groups.map(group => (
         <GroupCard
           key={group.id}
