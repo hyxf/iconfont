@@ -1,42 +1,47 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '@tauri-apps/api/core'
 import { useEffect } from 'react'
+import { Blocks, FolderOpen, Heart, Images, Library, Plug, Settings, Sparkles } from 'lucide-react'
 import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
 
-const navItems = [
-  { to: '/catalog', label: '图标库' },
-  { to: '/groups', label: 'Svghub' },
-  { to: '/libraries/lucide', label: 'Lucide' },
-  { to: '/libraries/tabler', label: 'Tabler' },
-  { to: '/libraries/phosphor', label: 'Phosphor' },
-  { to: '/mcp', label: 'MCP' },
-  { to: '/favorites', label: '收藏' },
-  { to: '/settings', label: '设置' },
+const primary = [
+  { to: '/catalog', label: '图标库', icon: Images },
+  { to: '/groups', label: 'Svghub', icon: FolderOpen },
+  { to: '/favorites', label: '收藏', icon: Heart },
 ]
-
-function HubMark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
-      <path d="M7 2.75H3v4m10-4h4v4m0 6.5v4h-4m-6 0H3v-4" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="10" cy="10" r="2.25" fill="currentColor" />
-    </svg>
-  )
-}
+const libraries = [
+  { to: '/libraries/lucide', label: 'Lucide', icon: Sparkles },
+  { to: '/libraries/tabler', label: 'Tabler', icon: Blocks },
+  { to: '/libraries/phosphor', label: 'Phosphor', icon: Library },
+]
+const mcp = { to: '/mcp', label: 'MCP', icon: Plug }
+const settings = { to: '/settings', label: '设置', icon: Settings }
 
 export default function MainLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const mcpTabVisible = useMcpTabVisible()
-  const visibleNavItems = mcpTabVisible ? navItems : navItems.filter(({ to }) => to !== '/mcp')
+  const returnTo = new URLSearchParams(location.search).get('returnTo')
+  const activePath =
+    location.pathname.startsWith('/groups/') && /^\/favorites(?:\?|$)/.test(returnTo ?? '')
+      ? '/favorites'
+      : [...primary, ...libraries, mcp, settings].find(
+          item => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+        )?.to
+  const title = location.pathname.startsWith('/groups/')
+    ? '分组详情'
+    : ([...primary, ...libraries, mcp, settings].find(item => item.to === activePath)?.label ??
+      'SVG Hub')
 
   useEffect(() => {
     if (!isTauri()) return
-
     let unlisten: (() => void) | undefined
     let active = true
-    void listen('navigate-settings', () => navigate('/settings')).then(dispose => {
+    void listen('navigate-settings', () => {
+      void navigate('/settings')
+    }).then(dispose => {
       if (active) unlisten = dispose
       else dispose()
     })
@@ -46,50 +51,66 @@ export default function MainLayout() {
     }
   }, [navigate])
 
-  return (
-    <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">
-      <header className="z-40 h-14 shrink-0 border-b border-line bg-surface">
-        <div className="flex h-full w-full items-center px-4 sm:px-8">
-          <Link to="/catalog" className="mr-8 flex shrink-0 items-center gap-2 text-ink">
-            <span className="text-accent">
-              <HubMark />
-            </span>
-            <span className="text-base font-semibold">SVG Hub</span>
-          </Link>
+  function navItem(item: (typeof primary)[number]) {
+    const selected = activePath === item.to
+    const Icon = item.icon
+    return (
+      <Link
+        key={item.to}
+        to={item.to}
+        aria-current={selected ? 'page' : undefined}
+        className={`flex min-h-9 items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
+          selected
+            ? 'bg-accent-soft font-medium text-accent'
+            : 'text-ink-secondary hover:bg-black/5'
+        }`}
+      >
+        <Icon aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.7} />
+        <span className="truncate">{item.label}</span>
+      </Link>
+    )
+  }
 
-          <nav aria-label="主导航" className="no-scrollbar flex h-full min-w-0 flex-1 items-center gap-6 overflow-x-auto">
-            {visibleNavItems.map(({ to, label }) => {
-              const active = location.pathname.startsWith(to)
-              return (
-                <NavLink
-                  key={to}
-                  to={to}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative flex h-full shrink-0 items-center whitespace-nowrap text-sm transition-colors ${
-                    active ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {label}
-                  {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
-                </NavLink>
-              )
-            })}
-          </nav>
+  return (
+    <div className="flex h-full overflow-hidden bg-canvas text-ink">
+      <aside className="flex w-52 shrink-0 flex-col border-r border-line bg-[#f2f2ef] max-sm:w-40">
+        <Link
+          to="/catalog"
+          className="flex h-14 shrink-0 items-center gap-2 px-5 text-base font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white">
+            <Images aria-hidden="true" className="h-4 w-4" />
+          </span>
+          <span>SVG Hub</span>
+        </Link>
+        <nav
+          aria-label="主导航"
+          className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-3"
+        >
+          <div className="space-y-0.5">{primary.map(navItem)}</div>
+          <p className="px-3 pb-1 pt-6 text-xs font-medium text-ink-muted">第三方图库</p>
+          <div className="space-y-0.5">{libraries.map(navItem)}</div>
+          {mcpTabVisible && <div className="mt-4">{navItem(mcp)}</div>}
+          <div className="mt-auto pt-6">{navItem(settings)}</div>
+        </nav>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 sm:px-6">
+          <h1 className="truncate text-sm font-semibold text-ink">{title}</h1>
           <div
             id="search-slot"
-            className="ml-4 flex h-full w-[min(280px,30vw)] shrink-0 items-center justify-end"
+            className="flex h-full w-[min(280px,45%)] shrink-0 items-center justify-end"
           />
-        </div>
-      </header>
-
-      <main
-        id="scroll-root"
-        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto scroll-smooth"
-      >
-        <div className="flex min-h-full flex-1 flex-col">
-          <Outlet />
-        </div>
-      </main>
+        </header>
+        <main
+          id="scroll-root"
+          className="content-container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto scroll-smooth"
+        >
+          <div className="flex min-h-full min-w-0 flex-1 flex-col">
+            <Outlet />
+          </div>
+        </main>
+      </div>
       <ToastContainer />
     </div>
   )

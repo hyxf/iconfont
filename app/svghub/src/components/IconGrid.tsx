@@ -32,13 +32,7 @@ export default function IconGrid({
     )
   }
   return (
-    <div
-      className={
-        view === 'grid'
-          ? 'svg-grid mb-8'
-          : 'mx-1 mb-8 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
-      }
-    >
+    <div className={view === 'grid' ? 'svg-grid mb-8' : 'adaptive-grid mx-1 mb-8 gap-2'}>
       {icons.map(icon => (
         <SvgCard
           key={icon.id}
