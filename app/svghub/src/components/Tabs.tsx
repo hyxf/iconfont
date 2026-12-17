@@ -19,7 +19,7 @@ export default function Tabs<T extends string>({ activeTab, tabs, onChange }: Pr
           type="button"
           onClick={() => onChange(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
-          className={`relative flex shrink-0 items-center gap-2 whitespace-nowrap py-3 text-sm transition-colors ${
+          className={`relative flex w-[120px] shrink-0 items-center justify-center gap-2 whitespace-nowrap py-3 text-sm transition-colors ${
             activeTab === tab.key
               ? 'font-medium text-ink'
               : 'text-ink-muted hover:text-ink-secondary'

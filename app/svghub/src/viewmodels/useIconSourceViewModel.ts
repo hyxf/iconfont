@@ -22,15 +22,18 @@ export function useIconSourceViewModel(source: IconSource) {
     source.id === 'favorites'
       ? favoriteLibraries.find(library => library.id === params.get('tab'))
       : undefined
+  const requestedTab = params.get(source.groups ? 'tab' : 'style')
   const initialTab = source.groups
-    ? params.get('tab') === 'groups'
-      ? 'groups'
-      : source.id === 'favorites' && (params.get('tab') === 'all' || favoriteLibrary)
-        ? params.get('tab')!
+    ? source.id === 'favorites'
+      ? requestedTab === 'groups' || requestedTab === 'svgs' || requestedTab === 'all'
+        ? requestedTab
+        : (favoriteLibrary?.id ?? 'all')
+      : requestedTab === 'groups'
+        ? 'groups'
         : 'svgs'
-    : source.styles.some(style => style.id === params.get('style'))
-      ? params.get('style')!
-      : source.defaultStyle!
+    : source.styles.some(style => style.id === requestedTab)
+      ? requestedTab!
+      : (source.styles[0]?.id ?? source.defaultStyle!)
   const [favorites, setFavorites] = useState(false)
   const [favoritesPage, setFavoritesPage] = useState(1)
   const tab = favorites ? FAVORITES : initialTab
