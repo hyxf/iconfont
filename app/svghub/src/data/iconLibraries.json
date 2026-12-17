@@ -36,7 +36,7 @@
   "phosphor": {
     "packageName": "@phosphor-icons/core",
     "name": "Phosphor Icons",
-    "defaultStyle": "regular",
+    "defaultStyle": "thin",
     "license": "MIT",
     "styles": [
       {
