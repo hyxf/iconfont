@@ -1,7 +1,7 @@
 {
   "name": "svghub",
   "private": true,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "scripts": {
     "dev": "node scripts/prepare-icon-libraries.mjs && pnpm --filter @svghub/shared build && vite",
