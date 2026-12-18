@@ -2,7 +2,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '@tauri-apps/api/core'
 import { useEffect } from 'react'
-import { Blocks, FolderOpen, Heart, Images, Library, Plug, Settings, Sparkles, Star, Box, Shapes } from 'lucide-react'
+import { Blocks, FolderOpen, Heart, Images, Library, Plug, Settings, Sparkles, Star, Box, Shapes, Layers } from 'lucide-react'
 import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
 import { SearchProvider, SearchToolbar } from '../components/PageHeader'
@@ -20,6 +20,7 @@ const libraries = [
   { to: '/libraries/heroicons', label: 'Heroicons', icon: Star },
   { to: '/libraries/bootstrap', label: 'Bootstrap', icon: Box },
   { to: '/libraries/remix', label: 'Remix', icon: Shapes },
+  { to: '/libraries/fluent', label: 'Fluent', icon: Layers },
 ]
 const mcp = { to: '/mcp', label: 'MCP', icon: Plug }
 const settings = { to: '/settings', label: '设置', icon: Settings }

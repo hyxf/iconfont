@@ -47,16 +47,22 @@ async function copyStyle(sourceRoot, libraryId, style) {
   }
   const files = await svgFiles(sourceDirectory)
   const icons = []
+  const seen = new Set()
 
   for (const file of files) {
     const sourceName = path.basename(file, '.svg')
     if (style.filenameSuffix && !sourceName.endsWith(style.filenameSuffix)) continue
     if (style.excludeSuffixes?.some(suffix => sourceName.endsWith(suffix))) continue
-    const name = style.filenameSuffix
+    let name = style.filenameSuffix
       ? sourceName.slice(0, -style.filenameSuffix.length)
       : sourceName
+    if (style.normalizeUnderscores) {
+      const directory = path.relative(sourceDirectory, path.dirname(file))
+      name = [directory, name].filter(Boolean).join('-').replaceAll(path.sep, '-').replaceAll('_', '-').toLowerCase()
+    }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) continue
-    if (icons.includes(name)) throw new Error(`重复图标名称：${libraryId}/${style.id}/${name}`)
+    if (seen.has(name)) throw new Error(`重复图标名称：${libraryId}/${style.id}/${name}`)
+    seen.add(name)
     await fs.copyFile(file, path.join(outputDirectory, `${name}.svg`))
     icons.push(name)
   }
@@ -75,7 +81,10 @@ for (const [libraryId, definition] of Object.entries(definitions)) {
   for (const style of definition.styles) {
     styles.push(await copyStyle(sourceRoot, libraryId, style))
   }
-  await fs.copyFile(path.join(sourceRoot, definition.licenseFile ?? 'LICENSE'), path.join(outputRoot, libraryId, 'LICENSE'))
+  const licensePath = definition.localLicense
+    ? path.join(appRoot, definition.localLicense)
+    : path.join(sourceRoot, definition.licenseFile ?? 'LICENSE')
+  await fs.copyFile(licensePath, path.join(outputRoot, libraryId, 'LICENSE'))
   catalog.push({
     id: libraryId,
     name: definition.name,

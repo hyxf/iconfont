@@ -164,6 +164,11 @@ export default function App() {
             element={<IconSourceView key="remix" source={iconSources.remix} />}
           />
 
+          <Route
+            path="libraries/fluent"
+            element={<IconSourceView key="fluent" source={iconSources.fluent} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

@@ -49,7 +49,7 @@ The official `@modelcontextprotocol/conformance` server scenarios `server-initia
 
 ## Built-in icon libraries
 
-Lucide, Tabler Icons, Phosphor Icons, Heroicons, Bootstrap Icons and Remix Icon are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
+Lucide, Tabler Icons, Phosphor Icons, Heroicons, Bootstrap Icons, Remix Icon and Fluent System Icons are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
 
 Run `pnpm --filter svghub test` for the desktop query and React behavior tests. The pinned Rust plugins support the repository's current Rust 1.89 toolchain.
 
@@ -58,3 +58,5 @@ Run `pnpm --filter svghub test` for the desktop query and React behavior tests. 
 Commit all changes, then run `pnpm svghub:release` from the repository root. The script increments the desktop patch version, updates the package, Tauri, Cargo and Cargo.lock versions, creates a release commit and `svghub-v<version>` tag, and pushes the current branch and tag to `origin` atomically. If the push fails, resolve the problem and run `pnpm svghub:release --retry` from the release commit.
 
 The release workflow builds separate DMGs for Apple Silicon and Intel Macs and uploads both to the tag's GitHub Release. The DMGs are not signed or notarized.
+
+Fluent System Icons use the MIT license included in `resources/licenses/fluent-icons-LICENSE`, sourced from the official 1.1.343 release.

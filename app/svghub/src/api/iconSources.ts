@@ -108,6 +108,7 @@ export const iconSources = {
   heroicons: librarySource('heroicons'),
   bootstrap: librarySource('bootstrap'),
   remix: librarySource('remix'),
+  fluent: librarySource('fluent'),
 } satisfies Record<string, IconSource>
 
 /** Lists icons from multiple sources using one shared page boundary. */
@@ -153,6 +154,7 @@ export function listAllFavoriteIcons(
     iconSources.heroicons,
     iconSources.bootstrap,
     iconSources.remix,
+    iconSources.fluent,
   ]
 ) {
   return listCombinedIcons({ ...options, favoritesOnly: true }, sources)
@@ -168,6 +170,7 @@ export async function listCatalogIcons(
     iconSources.heroicons,
     iconSources.bootstrap,
     iconSources.remix,
+    iconSources.fluent,
   ]
 ): Promise<{
   items: IconItem[]
@@ -270,7 +273,7 @@ export const catalogSource: IconSource = {
 
 export function favoriteIconSource(icon: IconItem): IconSource {
   const prefix = icon.id.split(':', 1)[0]
-  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap' || prefix === 'remix'
+  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap' || prefix === 'remix' || prefix === 'fluent'
     ? iconSources[prefix]
     : iconSources.favorites
 }

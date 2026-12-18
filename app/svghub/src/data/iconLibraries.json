@@ -156,5 +156,46 @@
         ]
       }
     ]
+  },
+  "fluent": {
+    "packageName": "@fluentui/svg-icons",
+    "name": "Fluent System Icons",
+    "defaultStyle": "regular",
+    "license": "MIT",
+    "localLicense": "resources/licenses/fluent-icons-LICENSE",
+    "styles": [
+      {
+        "id": "regular",
+        "label": "Regular",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "_regular",
+        "recursive": true,
+        "normalizeUnderscores": true
+      },
+      {
+        "id": "filled",
+        "label": "Filled",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "_filled",
+        "recursive": true,
+        "normalizeUnderscores": true
+      },
+      {
+        "id": "light",
+        "label": "Light",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "_light",
+        "recursive": true,
+        "normalizeUnderscores": true
+      },
+      {
+        "id": "color",
+        "label": "Color",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "_color",
+        "recursive": true,
+        "normalizeUnderscores": true
+      }
+    ]
   }
 }
