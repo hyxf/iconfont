@@ -194,6 +194,11 @@ export default function App() {
             element={<IconSourceView key="ionicons" source={iconSources.ionicons} />}
           />
 
+          <Route
+            path="libraries/octicons"
+            element={<IconSourceView key="octicons" source={iconSources.octicons} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

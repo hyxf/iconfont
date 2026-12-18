@@ -114,6 +114,7 @@ export const iconSources = {
   material: librarySource('material'),
   mdi: librarySource('mdi'),
   ionicons: librarySource('ionicons'),
+  octicons: librarySource('octicons'),
 } satisfies Record<string, IconSource>
 
 /** Lists icons from multiple sources using one shared page boundary. */
@@ -165,6 +166,7 @@ export function listAllFavoriteIcons(
     iconSources.material,
     iconSources.mdi,
     iconSources.ionicons,
+    iconSources.octicons,
   ]
 ) {
   return listCombinedIcons({ ...options, favoritesOnly: true }, sources)
@@ -186,6 +188,7 @@ export async function listCatalogIcons(
     iconSources.material,
     iconSources.mdi,
     iconSources.ionicons,
+    iconSources.octicons,
   ]
 ): Promise<{
   items: IconItem[]
@@ -288,7 +291,7 @@ export const catalogSource: IconSource = {
 
 export function favoriteIconSource(icon: IconItem): IconSource {
   const prefix = icon.id.split(':', 1)[0]
-  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap' || prefix === 'remix' || prefix === 'fluent' || prefix === 'carbon' || prefix === 'iconoir' || prefix === 'material' || prefix === 'mdi' || prefix === 'ionicons'
+  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap' || prefix === 'remix' || prefix === 'fluent' || prefix === 'carbon' || prefix === 'iconoir' || prefix === 'material' || prefix === 'mdi' || prefix === 'ionicons' || prefix === 'octicons'
     ? iconSources[prefix]
     : iconSources.favorites
 }

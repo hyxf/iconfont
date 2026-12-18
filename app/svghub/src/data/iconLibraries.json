@@ -372,5 +372,43 @@
       }
     ],
     "packageName": "ionicons"
+  },
+  "octicons": {
+    "packageName": "@primer/octicons",
+    "name": "Octicons",
+    "defaultStyle": "16",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "16",
+        "label": "16 px",
+        "sourceDirectory": "build/svg",
+        "filenameSuffix": "-16"
+      },
+      {
+        "id": "24",
+        "label": "24 px",
+        "sourceDirectory": "build/svg",
+        "filenameSuffix": "-24"
+      },
+      {
+        "id": "12",
+        "label": "12 px",
+        "sourceDirectory": "build/svg",
+        "filenameSuffix": "-12"
+      },
+      {
+        "id": "48",
+        "label": "48 px",
+        "sourceDirectory": "build/svg",
+        "filenameSuffix": "-48"
+      },
+      {
+        "id": "96",
+        "label": "96 px",
+        "sourceDirectory": "build/svg",
+        "filenameSuffix": "-96"
+      }
+    ]
   }
 }
