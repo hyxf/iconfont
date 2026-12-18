@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { useEffect, useRef } from 'react'
 import {
   Check,
   Copy,
@@ -33,6 +34,8 @@ const palette = [
 const sizes = [64, 128, 256, 512, 1024]
 
 export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: Props) {
+  const dialogRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const {
     source,
     loadError,
@@ -59,6 +62,46 @@ export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: P
     openGroup,
   } = useIconDownloadViewModel(svg, onClose)
 
+  useEffect(() => {
+    const previousFocus = document.activeElement
+    titleRef.current?.focus()
+
+    function keepFocusInDialog(event: KeyboardEvent) {
+      if (event.key !== 'Tab') return
+      const dialog = dialogRef.current
+      if (!dialog) return
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      )
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+
+      if (!first || !last) {
+        event.preventDefault()
+        titleRef.current?.focus()
+      } else if (
+        event.shiftKey &&
+        (active === first || active === titleRef.current || !dialog.contains(active))
+      ) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', keepFocusInDialog, true)
+    return () => {
+      document.removeEventListener('keydown', keepFocusInDialog, true)
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus()
+    }
+  }, [])
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/55 p-3"
@@ -70,11 +113,17 @@ export default function IconDownloadDialog({ svg, onClose, onToggleFavorite }: P
         role="dialog"
         aria-modal="true"
         aria-labelledby="icon-download-title"
+        ref={dialogRef}
         className="w-[min(960px,100%)] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-line bg-surface text-ink shadow-[0_8px_24px_rgba(0,0,0,.12)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
           <div className="min-w-0">
-            <h2 id="icon-download-title" className="truncate text-lg font-semibold">
+            <h2
+              id="icon-download-title"
+              ref={titleRef}
+              tabIndex={-1}
+              className="truncate text-lg font-semibold"
+            >
               {filename}
             </h2>
             {!svg.groupId ? (
