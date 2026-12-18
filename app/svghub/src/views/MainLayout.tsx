@@ -40,6 +40,7 @@ const favorites = [
 export default function MainLayout() {
   const location = useLocation()
   const navigate = useNavigate()
+  const isSettingsPage = location.pathname === '/settings'
   const mcpTabVisible = useMcpTabVisible()
   const favoriteCounts = useFavoriteCounts()
   const returnTo = new URLSearchParams(location.search).get('returnTo')
@@ -189,11 +190,22 @@ export default function MainLayout() {
           </header>
           <main
             id="scroll-root"
-            className="content-container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto scroll-smooth"
+            className={`content-container relative flex min-h-0 min-w-0 flex-1 flex-col scroll-smooth ${isSettingsPage ? 'overflow-hidden' : 'overflow-y-auto'}`}
           >
-            <div className="flex min-h-full min-w-0 flex-1 flex-col">
-              <Outlet />
-            </div>
+            {isSettingsPage ? (
+              <ScrollArea
+                className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+                indicatorAtWindowEdge
+              >
+                <div className="flex min-h-full min-w-0 flex-1 flex-col">
+                  <Outlet />
+                </div>
+              </ScrollArea>
+            ) : (
+              <div className="flex min-h-full min-w-0 flex-1 flex-col">
+                <Outlet />
+              </div>
+            )}
           </main>
         </div>
         <ToastContainer />
