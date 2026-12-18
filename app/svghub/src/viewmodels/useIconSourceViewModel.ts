@@ -9,7 +9,7 @@ import { useAppStore } from '../stores/useAppStore'
 import { usePageSizes } from '../utils/appSettings'
 
 const FAVORITES = '__favorites'
-const favoriteLibraries = [iconSources.lucide, iconSources.tabler, iconSources.phosphor, iconSources.heroicons, iconSources.bootstrap, iconSources.remix, iconSources.fluent]
+const favoriteLibraries = [iconSources.lucide, iconSources.tabler, iconSources.phosphor, iconSources.heroicons, iconSources.bootstrap, iconSources.remix, iconSources.fluent, iconSources.carbon]
 
 export function useIconSourceViewModel(source: IconSource) {
   const [params, setParams] = useSearchParams()
@@ -33,7 +33,7 @@ export function useIconSourceViewModel(source: IconSource) {
         : 'svgs'
     : source.styles.some(style => style.id === requestedTab)
       ? requestedTab!
-      : (source.styles[0]?.id ?? source.defaultStyle!)
+      : (source.styles.find(style => style.id === source.defaultStyle)?.id ?? source.styles[0]?.id ?? source.defaultStyle!)
   const [favorites, setFavorites] = useState(false)
   const [favoritesPage, setFavoritesPage] = useState(1)
   const tab = favorites ? FAVORITES : initialTab

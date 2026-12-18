@@ -3,6 +3,7 @@ packages:
   - packages/*
 
 allowBuilds:
+  '@carbon/icons': false
   better-sqlite3: true
   esbuild: true
   '@vscode/vsce-sign': false

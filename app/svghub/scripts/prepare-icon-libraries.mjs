@@ -60,6 +60,10 @@ async function copyStyle(sourceRoot, libraryId, style) {
       const directory = path.relative(sourceDirectory, path.dirname(file))
       name = [directory, name].filter(Boolean).join('-').replaceAll(path.sep, '-').replaceAll('_', '-').toLowerCase()
     }
+    if (style.normalizeCarbon) {
+      const directory = path.relative(sourceDirectory, path.dirname(file))
+      name = [directory, name].filter(Boolean).join('-').replaceAll(path.sep, '-').toLowerCase().replaceAll('--', '-')
+    }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) continue
     if (seen.has(name)) throw new Error(`重复图标名称：${libraryId}/${style.id}/${name}`)
     seen.add(name)

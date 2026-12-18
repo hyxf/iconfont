@@ -325,6 +325,9 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
+      '@carbon/icons':
+        specifier: 11.94.0
+        version: 11.94.0
       '@fluentui/svg-icons':
         specifier: 1.1.343
         version: 1.1.343
@@ -577,6 +580,9 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@carbon/icons@11.94.0':
+    resolution: {integrity: sha512-hKqrxI8rJszEbf3qWEeZPhJuKxKaFAOfviqBoxux0aO/CrSzGazFapmX9tJ04eXtuGZfoonn+BgwNOgDF/x4mg==}
 
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
@@ -1126,6 +1132,10 @@ packages:
   '@hyxf/vs-update@0.0.3':
     resolution: {integrity: sha512-KsKBPhCrLcjRFIHDt01f4lGqCkOeallumi6YtqwHgPB8/CQrNLxNGBFaDixRHms9wcQlFfVgc8/IBOyM9C4IJw==}
     engines: {node: '>=22.0.0'}
+
+  '@ibm/telemetry-js@1.12.0':
+    resolution: {integrity: sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg==}
+    hasBin: true
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
@@ -3776,6 +3786,10 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
+  '@carbon/icons@11.94.0':
+    dependencies:
+      '@ibm/telemetry-js': 1.12.0
+
   '@csstools/color-helpers@5.1.0': {}
 
   '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
@@ -4085,6 +4099,8 @@ snapshots:
   '@hyxf/vs-update@0.0.3':
     dependencies:
       semver: 7.8.6
+
+  '@ibm/telemetry-js@1.12.0': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 

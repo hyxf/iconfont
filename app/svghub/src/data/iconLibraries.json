@@ -197,5 +197,54 @@
         "normalizeUnderscores": true
       }
     ]
+  },
+  "carbon": {
+    "packageName": "@carbon/icons",
+    "name": "Carbon Icons",
+    "defaultStyle": "32",
+    "license": "Apache-2.0",
+    "localLicense": "resources/licenses/carbon-icons-LICENSE",
+    "styles": [
+      {
+        "id": "16",
+        "label": "16 px",
+        "sourceDirectory": "svg/16",
+        "filenameSuffix": "",
+        "recursive": true,
+        "normalizeCarbon": true
+      },
+      {
+        "id": "20",
+        "label": "20 px",
+        "sourceDirectory": "svg/20",
+        "filenameSuffix": "",
+        "recursive": true,
+        "normalizeCarbon": true
+      },
+      {
+        "id": "24",
+        "label": "24 px",
+        "sourceDirectory": "svg/24",
+        "filenameSuffix": "",
+        "recursive": true,
+        "normalizeCarbon": true
+      },
+      {
+        "id": "32",
+        "label": "32 px",
+        "sourceDirectory": "svg/32",
+        "filenameSuffix": "",
+        "recursive": true,
+        "normalizeCarbon": true
+      },
+      {
+        "id": "other",
+        "label": "Other",
+        "sourceDirectory": "svg",
+        "filenameSuffix": "",
+        "recursive": false,
+        "normalizeCarbon": true
+      }
+    ]
   }
 }

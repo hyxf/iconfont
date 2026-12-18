@@ -29,6 +29,26 @@ const { default: IconSourceView } = await import('../src/views/IconSourceView.ts
 const { adaptLibraryIcon } = await import('../src/adapters/iconItems.ts')
 afterEach(cleanup)
 
+test('selecting a default style that is not first returns to that style', async () => {
+  const source = {
+    id: 'sample',
+    name: 'Sample',
+    defaultStyle: '32',
+    styles: [{ id: '16', label: '16 px' }, { id: '32', label: '32 px' }],
+    listIcons: async ({ style }) => ({ items: [], total: style === '32' ? 32 : 16 }),
+    setFavorite: async () => {},
+  }
+  const wrapper = ({ children }) =>
+    React.createElement(MemoryRouter, { initialEntries: ['/?style=16'] }, children)
+  const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
+  await waitFor(() => assert.equal(view.result.current.state.total, 16))
+  await act(async () => view.result.current.actions.updateTab('32'))
+  await waitFor(() => assert.equal(view.result.current.state.tab, '32'))
+  await waitFor(() => assert.equal(view.result.current.state.total, 32))
+  await act(async () => view.result.current.actions.updateTab('16'))
+  await waitFor(() => assert.equal(view.result.current.state.tab, '16'))
+})
+
 test('out of range library page returns to the last available page', async () => {
   const pages = []
   const source = {
@@ -305,6 +325,7 @@ test('All count stays visible on icon and group tabs', async () => {
     iconSources.bootstrap,
     iconSources.remix,
     iconSources.fluent,
+    iconSources.carbon,
   ]
   const originals = sources.map(source => source.listIcons)
   try {
@@ -323,11 +344,11 @@ test('All count stays visible on icon and group tabs', async () => {
     const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
     const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
     await waitFor(() =>
-      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 36)
+      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 45)
     )
     assert.deepEqual(
       view.result.current.state.tabs.map(tab => tab.key),
-      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent']
+      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent', 'carbon']
     )
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'lucide')?.count, 2)
     await act(async () => view.result.current.actions.updateTab('tabler'))
@@ -337,7 +358,7 @@ test('All count stays visible on icon and group tabs', async () => {
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'svgs')?.count, 1)
     await act(async () => view.result.current.actions.updateTab('groups'))
     await waitFor(() => assert.equal(view.result.current.state.loading, false))
-    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 36)
+    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 45)
   } finally {
     sources.forEach((source, index) => {
       source.listIcons = originals[index]
@@ -356,6 +377,7 @@ test('library favorite tabs search and remove favorites in the selected library'
     iconSources.bootstrap,
     iconSources.remix,
     iconSources.fluent,
+    iconSources.carbon,
   ]
   const originals = sources.map(source => ({
     listIcons: source.listIcons,
@@ -364,23 +386,23 @@ test('library favorite tabs search and remove favorites in the selected library'
   let saved = true
   const queries = []
   const icon = {
-    id: 'fluent:regular:heart-24',
+    id: 'carbon:32:heart',
     name: 'heart',
     favorited: true,
-    sourceLabel: 'Fluent System Icons',
+    sourceLabel: 'Carbon Icons',
     readPreview: async () => '',
     readOriginal: async () => '',
   }
   try {
     for (const source of sources) source.listIcons = async () => ({ items: [], total: 0 })
-    iconSources.fluent.listIcons = async options => {
+    iconSources.carbon.listIcons = async options => {
       queries.push(options)
       return {
         items: saved && 'heart'.includes(options.query) ? [icon] : [],
         total: saved && 'heart'.includes(options.query) ? 1 : 0,
       }
     }
-    iconSources.fluent.setFavorite = async (_icon, favorite) => {
+    iconSources.carbon.setFavorite = async (_icon, favorite) => {
       saved = favorite
     }
     const source = {
@@ -390,7 +412,7 @@ test('library favorite tabs search and remove favorites in the selected library'
     const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
     const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
     await waitFor(() => assert.equal(view.result.current.state.loading, false))
-    await act(async () => view.result.current.actions.updateTab('fluent'))
+    await act(async () => view.result.current.actions.updateTab('carbon'))
     await waitFor(() => assert.equal(view.result.current.state.icons[0]?.id, icon.id))
     await act(async () => view.result.current.actions.updateQuery('heart'))
     await waitFor(() =>
@@ -416,6 +438,7 @@ test('a group query failure does not hide third-party favorites', async () => {
     iconSources.bootstrap,
     iconSources.remix,
     iconSources.fluent,
+    iconSources.carbon,
   ]
   const originals = sources.map(source => source.listIcons)
   let groupFails = false
