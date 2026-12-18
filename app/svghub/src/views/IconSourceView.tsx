@@ -19,7 +19,7 @@ export default function IconSourceView({ source }: { source: IconSource }) {
       totalPages={state.totalPages}
       onPageChange={actions.updatePage}
       tabs={
-        state.tabs.length > 0 ? (
+        source.id !== 'favorites' && state.tabs.length > 0 ? (
           <Tabs activeTab={state.tab} tabs={state.tabs} onChange={actions.updateTab} />
         ) : null
       }

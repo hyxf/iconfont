@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { getDataDirectory } from './index'
+import { notifyFavoriteChanged } from './favoriteEvents'
 
 let writes: Promise<void> = Promise.resolve()
 
@@ -17,6 +18,7 @@ export function setIconLibraryFavorite(
   const result = writes.then(async () => {
     await getDataDirectory()
     await invoke('set_library_favorite', { libraryId, iconId, favorite })
+    notifyFavoriteChanged()
   })
   writes = result.catch(() => {})
   return result

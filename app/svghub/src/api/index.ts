@@ -2,6 +2,7 @@ import Database from '@tauri-apps/plugin-sql'
 import { invoke } from '@tauri-apps/api/core'
 import type { RawDbCollection, RawDbIcon } from '../models/AppModel'
 import { getPageSizes, getConfiguredDataDirectory } from '../utils/appSettings'
+import { notifyFavoriteChanged } from './favoriteEvents'
 let databasePromise: Promise<Database> | undefined
 let dataDirectoryPromise: Promise<string> | undefined
 
@@ -149,6 +150,7 @@ export function createSvgApi(connect: () => Promise<Database> = getDatabase) {
       [id]
     )
     if (!rows.length) throw new Error('Not Found')
+    notifyFavoriteChanged()
     return { isFavorite: rows[0].isFavorite === 1 }
   }
 

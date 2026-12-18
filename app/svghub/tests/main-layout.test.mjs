@@ -21,6 +21,10 @@ for (const key of [
   })
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+}
 const React = await import('react')
 globalThis.React = React
 const { render, fireEvent, waitFor, cleanup } = await import('@testing-library/react')
@@ -180,8 +184,39 @@ test('group details reached from favorites highlight favorites', () => {
       )
     )
   )
-  assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('aria-current'), 'page')
+  fireEvent.click(view.getByRole('button', { name: '展开收藏来源' }))
+  assert.equal(view.getByRole('link', { name: '收藏 Svghub · 分组' }).getAttribute('aria-current'), 'page')
   assert.equal(view.getByRole('heading', { level: 1 }).textContent, '分组详情')
+})
+
+test('favorite navigation selects a source and returns to all favorites', async () => {
+  const view = render(
+    React.createElement(
+      MemoryRouter,
+      { initialEntries: ['/favorites?q=heart&p=3'] },
+      React.createElement(Routes, null,
+        React.createElement(Route, { element: React.createElement(MainLayout) },
+          React.createElement(Route, { path: '/favorites', element: React.createElement('p', null, 'favorites content') })
+        )
+      )
+    )
+  )
+  assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('aria-current'), 'page')
+  assert.equal(view.queryByRole('link', { name: '收藏 Lucide' }), null)
+  fireEvent.click(view.getByRole('button', { name: '展开收藏来源' }))
+  assert.equal(view.getByRole('link', { name: '收藏 Lucide' }).getAttribute('href'), '/favorites?q=heart&tab=lucide')
+  fireEvent.click(view.getByRole('link', { name: '收藏 Lucide' }))
+  await waitFor(() => assert.equal(view.getByRole('link', { name: '收藏 Lucide' }).getAttribute('aria-current'), 'page'))
+  assert.equal(view.getByRole('heading', { level: 1 }).textContent, '收藏')
+  assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('href'), '/favorites?q=heart')
+  fireEvent.click(view.getByRole('button', { name: '收起收藏来源' }))
+  assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('aria-current'), 'page')
+  fireEvent.click(view.getByRole('button', { name: '展开收藏来源' }))
+  fireEvent.click(view.getByRole('link', { name: '收藏' }))
+  await waitFor(() => assert.equal(view.getByRole('link', { name: '收藏' }).getAttribute('aria-current'), 'page'))
+  fireEvent.click(view.getByRole('button', { name: '收起收藏来源' }))
+  fireEvent.click(view.getByRole('link', { name: '收藏' }))
+  assert.equal(view.queryByRole('link', { name: '收藏 Lucide' }), null)
 })
 
 test('search is hidden when a page no longer registers a search handler', async () => {
