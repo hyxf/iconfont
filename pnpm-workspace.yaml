@@ -2,6 +2,9 @@ packages:
   - app/*
   - packages/*
 
+overrides:
+  'ionicons>@stencil/core': '-'
+
 allowBuilds:
   '@carbon/icons': false
   better-sqlite3: true

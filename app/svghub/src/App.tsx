@@ -189,6 +189,11 @@ export default function App() {
             element={<IconSourceView key="mdi" source={iconSources.mdi} />}
           />
 
+          <Route
+            path="libraries/ionicons"
+            element={<IconSourceView key="ionicons" source={iconSources.ionicons} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

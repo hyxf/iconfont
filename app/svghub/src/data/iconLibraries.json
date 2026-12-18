@@ -342,5 +342,35 @@
         "excludeMetadataTag": "Brand / Logo"
       }
     ]
+  },
+  "ionicons": {
+    "name": "Ionicons",
+    "defaultStyle": "filled",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "filled",
+        "label": "Filled",
+        "sourceDirectory": "dist/ionicons/svg",
+        "filenameSuffix": "",
+        "excludeSuffixes": [
+          "-outline",
+          "-sharp"
+        ]
+      },
+      {
+        "id": "outline",
+        "label": "Outline",
+        "sourceDirectory": "dist/ionicons/svg",
+        "filenameSuffix": "-outline"
+      },
+      {
+        "id": "sharp",
+        "label": "Sharp",
+        "sourceDirectory": "dist/ionicons/svg",
+        "filenameSuffix": "-sharp"
+      }
+    ],
+    "packageName": "ionicons"
   }
 }

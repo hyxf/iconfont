@@ -88,7 +88,7 @@ await fs.mkdir(outputRoot, { recursive: true })
 const catalog = []
 for (const [libraryId, definition] of Object.entries(definitions)) {
   const sourceRoot = await findPackageRoot(definition.packageName, definition.packageEntry)
-  const manifest = JSON.parse(await fs.readFile(path.join(sourceRoot, 'package.json'), 'utf8'))
+  const version = JSON.parse(await fs.readFile(path.join(sourceRoot, 'package.json'), 'utf8')).version
   const styles = []
   for (const style of definition.styles) {
     styles.push(await copyStyle(sourceRoot, libraryId, style))
@@ -100,7 +100,7 @@ for (const [libraryId, definition] of Object.entries(definitions)) {
   catalog.push({
     id: libraryId,
     name: definition.name,
-    version: manifest.version,
+    version,
     defaultStyle: definition.defaultStyle,
     license: definition.license,
     styles,
