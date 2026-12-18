@@ -184,6 +184,11 @@ export default function App() {
             element={<IconSourceView key="material" source={iconSources.material} />}
           />
 
+          <Route
+            path="libraries/mdi"
+            element={<IconSourceView key="mdi" source={iconSources.mdi} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

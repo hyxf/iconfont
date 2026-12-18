@@ -50,9 +50,15 @@ async function copyStyle(sourceRoot, libraryId, style) {
   const files = await svgFiles(sourceDirectory)
   const icons = []
   const seen = new Set()
+  const excludedNames = style.excludeMetadataTag
+    ? new Set(JSON.parse(await fs.readFile(path.join(sourceRoot, 'meta.json'), 'utf8'))
+        .filter(icon => icon.tags?.includes(style.excludeMetadataTag))
+        .map(icon => icon.name))
+    : new Set()
 
   for (const file of files) {
     const sourceName = path.basename(file, '.svg')
+    if (excludedNames.has(sourceName)) continue
     if (style.filenameSuffix && !sourceName.endsWith(style.filenameSuffix)) continue
     if (style.excludeSuffixes?.some(suffix => sourceName.endsWith(suffix))) continue
     let name = style.filenameSuffix

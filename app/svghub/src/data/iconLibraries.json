@@ -326,5 +326,21 @@
         "normalizeUnderscores": true
       }
     ]
+  },
+  "mdi": {
+    "packageName": "@mdi/svg",
+    "name": "Material Design Icons",
+    "defaultStyle": "default",
+    "license": "Apache-2.0",
+    "localLicense": "resources/licenses/mdi-LICENSE",
+    "styles": [
+      {
+        "id": "default",
+        "label": "Default",
+        "sourceDirectory": "svg",
+        "filenameSuffix": "",
+        "excludeMetadataTag": "Brand / Logo"
+      }
+    ]
   }
 }

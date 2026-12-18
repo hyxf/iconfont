@@ -49,7 +49,7 @@ The official `@modelcontextprotocol/conformance` server scenarios `server-initia
 
 ## Built-in icon libraries
 
-Lucide, Tabler Icons, Phosphor Icons, Heroicons, Bootstrap Icons, Remix Icon, Fluent System Icons, Carbon Icons, Iconoir and Material Symbols are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
+Lucide, Tabler Icons, Phosphor Icons, Heroicons, Bootstrap Icons, Remix Icon, Fluent System Icons, Carbon Icons, Iconoir, Material Symbols and MDI are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
 
 Run `pnpm --filter svghub test` for the desktop query and React behavior tests. The pinned Rust plugins support the repository's current Rust 1.89 toolchain.
 
@@ -62,3 +62,5 @@ The release workflow builds separate DMGs for Apple Silicon and Intel Macs and u
 Fluent System Icons use the MIT license included in `resources/licenses/fluent-icons-LICENSE`, sourced from the official 1.1.343 release.
 
 Carbon Icons use the Apache 2.0 license included in `resources/licenses/carbon-icons-LICENSE`, sourced from the official 11.94.0 release.
+
+MDI 7.4.47 excludes icons tagged `Brand / Logo`, which the upstream license documentation excludes from its general icon license. The bundled license notice and Apache 2.0 text are in `resources/licenses/mdi-LICENSE`.
