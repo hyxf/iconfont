@@ -11,25 +11,44 @@ interface Props {
   className: string
   children: ReactNode
   ariaLabel?: string
+  indicatorAtWindowEdge?: boolean
 }
 
-export default function ScrollArea({ className, children, ariaLabel }: Props) {
+export default function ScrollArea({
+  className,
+  children,
+  ariaLabel,
+  indicatorAtWindowEdge = false,
+}: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const dragOffset = useRef(0)
   const [scrolling, setScrolling] = useState(false)
   const [thumb, setThumb] = useState({ height: 0, top: 0 })
+  const [bounds, setBounds] = useState({ top: 0, height: 0 })
 
   const updateThumb = useCallback(() => {
     const element = scrollRef.current
     if (!element) return
     const { clientHeight, scrollHeight, scrollTop } = element
+    const rect = element.getBoundingClientRect()
+    const nextBounds = { top: rect.top + 4, height: Math.max(rect.height - 8, 0) }
+    setBounds(previous =>
+      previous.top === nextBounds.top && previous.height === nextBounds.height
+        ? previous
+        : nextBounds
+    )
     if (scrollHeight <= clientHeight) {
-      setThumb({ height: 0, top: 0 })
+      setThumb(previous =>
+        previous.height === 0 && previous.top === 0 ? previous : { height: 0, top: 0 }
+      )
       return
     }
     const height = Math.max((clientHeight / scrollHeight) * 100, 8)
-    setThumb({ height, top: (scrollTop / (scrollHeight - clientHeight)) * (100 - height) })
+    const top = (scrollTop / (scrollHeight - clientHeight)) * (100 - height)
+    setThumb(previous =>
+      previous.height === height && previous.top === top ? previous : { height, top }
+    )
   }, [])
 
   const handleScroll = useCallback(() => {
@@ -79,9 +98,13 @@ export default function ScrollArea({ className, children, ariaLabel }: Props) {
     const observer = new ResizeObserver(updateThumb)
     observer.observe(element)
     if (element.firstElementChild) observer.observe(element.firstElementChild)
+    window.addEventListener('scroll', updateThumb, true)
+    window.addEventListener('resize', updateThumb)
     updateThumb()
     return () => {
       observer.disconnect()
+      window.removeEventListener('scroll', updateThumb, true)
+      window.removeEventListener('resize', updateThumb)
       if (hideTimer.current) clearTimeout(hideTimer.current)
     }
   }, [children, updateThumb])
@@ -101,7 +124,10 @@ export default function ScrollArea({ className, children, ariaLabel }: Props) {
         aria-hidden="true"
         onPointerDown={handleThumbPointerDown}
         onPointerMove={handleThumbPointerMove}
-        className={`absolute right-0 top-1 bottom-1 z-10 w-1 touch-none cursor-grab transition-opacity duration-150 active:cursor-grabbing ${scrolling ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`${indicatorAtWindowEdge ? 'fixed right-1' : 'absolute right-0 top-1 bottom-1'} z-10 w-1 touch-none cursor-grab transition-opacity duration-150 active:cursor-grabbing ${scrolling ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        style={
+          indicatorAtWindowEdge ? { top: bounds.top, height: bounds.height } : undefined
+        }
       >
         <div
           className="absolute left-0 right-0 rounded-full bg-line-strong"

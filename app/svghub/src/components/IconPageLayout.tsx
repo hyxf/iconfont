@@ -31,7 +31,10 @@ export default function IconPageLayout({
       <PageHeader searchQuery={query} onSearch={onSearch} loading={searchLoading} />
       <div className="relative flex min-h-0 w-full flex-1 flex-col px-3 py-3 sm:px-3 sm:py-3">
         {tabs}
-        <ScrollArea className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        <ScrollArea
+          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+          indicatorAtWindowEdge
+        >
           {children}
         </ScrollArea>
         {totalPages > 1 && (
