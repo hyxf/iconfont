@@ -107,6 +107,7 @@ export const iconSources = {
   phosphor: librarySource('phosphor'),
   heroicons: librarySource('heroicons'),
   bootstrap: librarySource('bootstrap'),
+  remix: librarySource('remix'),
 } satisfies Record<string, IconSource>
 
 /** Lists icons from multiple sources using one shared page boundary. */
@@ -151,6 +152,7 @@ export function listAllFavoriteIcons(
     iconSources.phosphor,
     iconSources.heroicons,
     iconSources.bootstrap,
+    iconSources.remix,
   ]
 ) {
   return listCombinedIcons({ ...options, favoritesOnly: true }, sources)
@@ -165,6 +167,7 @@ export async function listCatalogIcons(
     iconSources.phosphor,
     iconSources.heroicons,
     iconSources.bootstrap,
+    iconSources.remix,
   ]
 ): Promise<{
   items: IconItem[]
@@ -267,7 +270,7 @@ export const catalogSource: IconSource = {
 
 export function favoriteIconSource(icon: IconItem): IconSource {
   const prefix = icon.id.split(':', 1)[0]
-  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap'
+  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons' || prefix === 'bootstrap' || prefix === 'remix'
     ? iconSources[prefix]
     : iconSources.favorites
 }

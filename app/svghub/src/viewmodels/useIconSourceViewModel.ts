@@ -9,7 +9,7 @@ import { useAppStore } from '../stores/useAppStore'
 import { usePageSizes } from '../utils/appSettings'
 
 const FAVORITES = '__favorites'
-const favoriteLibraries = [iconSources.lucide, iconSources.tabler, iconSources.phosphor, iconSources.heroicons, iconSources.bootstrap]
+const favoriteLibraries = [iconSources.lucide, iconSources.tabler, iconSources.phosphor, iconSources.heroicons, iconSources.bootstrap, iconSources.remix]
 
 export function useIconSourceViewModel(source: IconSource) {
   const [params, setParams] = useSearchParams()

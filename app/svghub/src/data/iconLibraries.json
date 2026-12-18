@@ -122,5 +122,39 @@
         "filenameSuffix": ""
       }
     ]
+  },
+  "remix": {
+    "packageName": "remixicon",
+    "name": "Remix Icon",
+    "defaultStyle": "line",
+    "license": "Apache-2.0",
+    "licenseFile": "License",
+    "styles": [
+      {
+        "id": "line",
+        "label": "Line",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "-line",
+        "recursive": true
+      },
+      {
+        "id": "fill",
+        "label": "Fill",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "-fill",
+        "recursive": true
+      },
+      {
+        "id": "other",
+        "label": "Other",
+        "sourceDirectory": "icons",
+        "filenameSuffix": "",
+        "recursive": true,
+        "excludeSuffixes": [
+          "-line",
+          "-fill"
+        ]
+      }
+    ]
   }
 }

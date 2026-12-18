@@ -37,17 +37,27 @@ async function copyStyle(sourceRoot, libraryId, style) {
   const sourceDirectory = path.join(sourceRoot, style.sourceDirectory)
   const outputDirectory = path.join(outputRoot, libraryId, style.id)
   await fs.mkdir(outputDirectory, { recursive: true })
-  const files = (await fs.readdir(sourceDirectory)).filter(file => file.endsWith('.svg'))
+  async function svgFiles(directory) {
+    const entries = await fs.readdir(directory, { withFileTypes: true })
+    const files = await Promise.all(entries.map(async entry => {
+      const file = path.join(directory, entry.name)
+      return entry.isDirectory() && style.recursive ? svgFiles(file) : entry.isFile() && entry.name.endsWith('.svg') ? [file] : []
+    }))
+    return files.flat()
+  }
+  const files = await svgFiles(sourceDirectory)
   const icons = []
 
   for (const file of files) {
-    const sourceName = file.slice(0, -4)
+    const sourceName = path.basename(file, '.svg')
     if (style.filenameSuffix && !sourceName.endsWith(style.filenameSuffix)) continue
+    if (style.excludeSuffixes?.some(suffix => sourceName.endsWith(suffix))) continue
     const name = style.filenameSuffix
       ? sourceName.slice(0, -style.filenameSuffix.length)
       : sourceName
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) continue
-    await fs.copyFile(path.join(sourceDirectory, file), path.join(outputDirectory, `${name}.svg`))
+    if (icons.includes(name)) throw new Error(`重复图标名称：${libraryId}/${style.id}/${name}`)
+    await fs.copyFile(file, path.join(outputDirectory, `${name}.svg`))
     icons.push(name)
   }
 
@@ -65,7 +75,7 @@ for (const [libraryId, definition] of Object.entries(definitions)) {
   for (const style of definition.styles) {
     styles.push(await copyStyle(sourceRoot, libraryId, style))
   }
-  await fs.copyFile(path.join(sourceRoot, 'LICENSE'), path.join(outputRoot, libraryId, 'LICENSE'))
+  await fs.copyFile(path.join(sourceRoot, definition.licenseFile ?? 'LICENSE'), path.join(outputRoot, libraryId, 'LICENSE'))
   catalog.push({
     id: libraryId,
     name: definition.name,
