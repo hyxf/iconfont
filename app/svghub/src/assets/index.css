@@ -152,27 +152,6 @@ body,
   background-size: 24px 24px;
 }
 
-.list-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line-strong) transparent;
-}
-
-@supports selector(::-webkit-scrollbar) {
-  .list-scrollbar {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-  }
-
-  .list-scrollbar::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  .list-scrollbar::-webkit-scrollbar-thumb {
-    border-radius: 4px;
-    background-color: var(--color-line-strong);
-  }
-}
-
 .no-scrollbar {
   scrollbar-width: none;
 }

@@ -6,6 +6,7 @@ import { Blocks, FolderOpen, Heart, Images, Library, Plug, Settings, Sparkles } 
 import ToastContainer from '../components/ToastContainer'
 import { useMcpTabVisible } from '../utils/appSettings'
 import { SearchProvider, SearchToolbar } from '../components/PageHeader'
+import ScrollArea from '../components/ScrollArea'
 
 const primary = [
   { to: '/catalog', label: '图标库', icon: Images },
@@ -84,16 +85,16 @@ export default function MainLayout() {
             </span>
             <span>SVG Hub</span>
           </Link>
-          <nav
-            aria-label="主导航"
-            className="list-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pt-4 pb-3"
+          <ScrollArea
+            ariaLabel="主导航"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pt-4 pb-3"
           >
             <div className="space-y-0.5">{primary.map(navItem)}</div>
             <p className="px-3 pb-1 pt-6 text-xs font-medium text-ink-muted">第三方图库</p>
             <div className="space-y-0.5">{libraries.map(navItem)}</div>
             {mcpTabVisible && <div className="mt-4">{navItem(mcp)}</div>}
             <div className="mt-auto pt-6">{navItem(settings)}</div>
-          </nav>
+          </ScrollArea>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 sm:px-6">

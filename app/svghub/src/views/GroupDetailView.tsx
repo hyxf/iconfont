@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import SvgGrid from '../components/SvgGrid'
 import Pagination from '../components/Pagination'
 import PageHeader from '../components/PageHeader'
+import ScrollArea from '../components/ScrollArea'
 
 export default function GroupDetailView() {
   const { state, actions } = useGroupDetailViewModel()
@@ -78,7 +79,7 @@ export default function GroupDetailView() {
           </div>
         ) : (
           <div className="flex-1 min-h-0 flex flex-col opacity-100">
-            <div className="list-scrollbar flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
               <SvgGrid
                 svgs={state.svgsData.items}
                 query={state.searchQuery}
@@ -87,7 +88,7 @@ export default function GroupDetailView() {
                 onToggleFavorite={id => void actions.toggleSvgFav(id)}
                 onCopy={actions.copySvg}
               />
-            </div>
+            </ScrollArea>
             {state.svgsData.totalPages > 1 && (
               <Pagination
                 currentPage={state.svgsData.safePage}

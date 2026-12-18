@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import PageHeader from './PageHeader'
 import Pagination from './Pagination'
+import ScrollArea from './ScrollArea'
 
 interface Props {
   query: string
@@ -30,9 +31,9 @@ export default function IconPageLayout({
       <PageHeader searchQuery={query} onSearch={onSearch} loading={searchLoading} />
       <div className="relative flex min-h-0 w-full flex-1 flex-col px-3 py-3 sm:px-3 sm:py-3">
         {tabs}
-        <div className="list-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain">
+        <ScrollArea className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">
           {children}
-        </div>
+        </ScrollArea>
         {totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} onPageChange={onPageChange} />
         )}
