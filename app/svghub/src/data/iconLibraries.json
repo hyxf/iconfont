@@ -267,5 +267,64 @@
         "filenameSuffix": ""
       }
     ]
+  },
+  "material": {
+    "packageName": "@material-symbols/svg-400",
+    "name": "Material Symbols",
+    "defaultStyle": "outlined",
+    "license": "Apache-2.0",
+    "styles": [
+      {
+        "id": "outlined",
+        "label": "Outlined",
+        "sourceDirectory": "outlined",
+        "filenameSuffix": "",
+        "normalizeUnderscores": true,
+        "excludeSuffixes": [
+          "-fill"
+        ]
+      },
+      {
+        "id": "outlined-filled",
+        "label": "Outlined Filled",
+        "sourceDirectory": "outlined",
+        "filenameSuffix": "-fill",
+        "normalizeUnderscores": true
+      },
+      {
+        "id": "rounded",
+        "label": "Rounded",
+        "sourceDirectory": "rounded",
+        "filenameSuffix": "",
+        "normalizeUnderscores": true,
+        "excludeSuffixes": [
+          "-fill"
+        ]
+      },
+      {
+        "id": "rounded-filled",
+        "label": "Rounded Filled",
+        "sourceDirectory": "rounded",
+        "filenameSuffix": "-fill",
+        "normalizeUnderscores": true
+      },
+      {
+        "id": "sharp",
+        "label": "Sharp",
+        "sourceDirectory": "sharp",
+        "filenameSuffix": "",
+        "normalizeUnderscores": true,
+        "excludeSuffixes": [
+          "-fill"
+        ]
+      },
+      {
+        "id": "sharp-filled",
+        "label": "Sharp Filled",
+        "sourceDirectory": "sharp",
+        "filenameSuffix": "-fill",
+        "normalizeUnderscores": true
+      }
+    ]
   }
 }
