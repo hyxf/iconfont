@@ -100,6 +100,7 @@ for (const [libraryId, definition] of Object.entries(definitions)) {
   catalog.push({
     id: libraryId,
     name: definition.name,
+    repository: definition.repository,
     version,
     defaultStyle: definition.defaultStyle,
     license: definition.license,

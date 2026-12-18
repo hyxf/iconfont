@@ -2,6 +2,7 @@ import AutostartToggle from '../components/AutostartToggle'
 import { useSearchParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { open } from '@tauri-apps/plugin-dialog'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { invoke } from '@tauri-apps/api/core'
 import { getVersion } from '@tauri-apps/api/app'
 import { homeDir, join } from '@tauri-apps/api/path'
@@ -355,7 +356,16 @@ export default function SettingsView() {
             <dl className="divide-y divide-line">
               {libraries.map(library => (
                 <div key={library.id} className="flex items-center justify-between gap-6 px-5 py-4">
-                  <dt className="text-sm text-ink">{library.name}</dt>
+                  <dt>
+                    <button
+                      type="button"
+                      onClick={() => void openUrl(library.repository)}
+                      className="text-left text-sm text-ink underline-offset-4 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      aria-label={`在浏览器中打开 ${library.name} 开源项目`}
+                    >
+                      {library.name}
+                    </button>
+                  </dt>
                   <dd className="text-sm text-ink-muted">{library.version || '未知版本'}</dd>
                 </div>
               ))}

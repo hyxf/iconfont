@@ -2,6 +2,7 @@
   "lucide": {
     "packageName": "lucide-static",
     "name": "Lucide",
+    "repository": "https://github.com/lucide-icons/lucide",
     "defaultStyle": "outline",
     "license": "ISC",
     "styles": [
@@ -16,6 +17,7 @@
   "tabler": {
     "packageName": "@tabler/icons",
     "name": "Tabler Icons",
+    "repository": "https://github.com/tabler/tabler-icons",
     "defaultStyle": "outline",
     "license": "MIT",
     "styles": [
@@ -36,6 +38,7 @@
   "phosphor": {
     "packageName": "@phosphor-icons/core",
     "name": "Phosphor Icons",
+    "repository": "https://github.com/phosphor-icons/core",
     "defaultStyle": "thin",
     "license": "MIT",
     "styles": [
@@ -80,6 +83,7 @@
   "heroicons": {
     "packageName": "heroicons",
     "name": "Heroicons",
+    "repository": "https://github.com/tailwindlabs/heroicons",
     "defaultStyle": "outline",
     "license": "MIT",
     "styles": [
@@ -112,6 +116,7 @@
   "bootstrap": {
     "packageName": "bootstrap-icons",
     "name": "Bootstrap Icons",
+    "repository": "https://github.com/twbs/icons",
     "defaultStyle": "default",
     "license": "MIT",
     "styles": [
@@ -126,6 +131,7 @@
   "remix": {
     "packageName": "remixicon",
     "name": "Remix Icon",
+    "repository": "https://github.com/Remix-Design/RemixIcon",
     "defaultStyle": "line",
     "license": "Apache-2.0",
     "licenseFile": "License",
@@ -160,6 +166,7 @@
   "fluent": {
     "packageName": "@fluentui/svg-icons",
     "name": "Fluent System Icons",
+    "repository": "https://github.com/microsoft/fluentui-system-icons",
     "defaultStyle": "regular",
     "license": "MIT",
     "localLicense": "resources/licenses/fluent-icons-LICENSE",
@@ -201,6 +208,7 @@
   "carbon": {
     "packageName": "@carbon/icons",
     "name": "Carbon Icons",
+    "repository": "https://github.com/carbon-design-system/carbon",
     "defaultStyle": "32",
     "license": "Apache-2.0",
     "localLicense": "resources/licenses/carbon-icons-LICENSE",
@@ -251,6 +259,7 @@
     "packageName": "iconoir",
     "packageEntry": "icons/regular/iconoir.svg",
     "name": "Iconoir",
+    "repository": "https://github.com/iconoir-icons/iconoir",
     "defaultStyle": "regular",
     "license": "MIT",
     "styles": [
@@ -271,6 +280,7 @@
   "material": {
     "packageName": "@material-symbols/svg-400",
     "name": "Material Symbols",
+    "repository": "https://github.com/google/material-design-icons",
     "defaultStyle": "outlined",
     "license": "Apache-2.0",
     "styles": [
@@ -330,6 +340,7 @@
   "mdi": {
     "packageName": "@mdi/svg",
     "name": "Material Design Icons",
+    "repository": "https://github.com/Templarian/MaterialDesign",
     "defaultStyle": "default",
     "license": "Apache-2.0",
     "localLicense": "resources/licenses/mdi-LICENSE",
@@ -345,6 +356,7 @@
   },
   "ionicons": {
     "name": "Ionicons",
+    "repository": "https://github.com/ionic-team/ionicons",
     "defaultStyle": "filled",
     "license": "MIT",
     "styles": [
@@ -376,6 +388,7 @@
   "octicons": {
     "packageName": "@primer/octicons",
     "name": "Octicons",
+    "repository": "https://github.com/primer/octicons",
     "defaultStyle": "16",
     "license": "MIT",
     "styles": [

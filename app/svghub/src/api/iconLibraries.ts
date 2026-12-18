@@ -12,6 +12,7 @@ interface IconLibraryStyle {
 export interface IconLibraryCatalogItem {
   id: IconLibraryId
   name: string
+  repository: string
   version: string
   defaultStyle: string
   license: string
