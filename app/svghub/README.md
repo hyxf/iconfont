@@ -49,6 +49,8 @@ The official `@modelcontextprotocol/conformance` server scenarios `server-initia
 
 ## Built-in icon libraries
 
+Solar Icons is bundled from `@solar-icons/static` and can be browsed offline.
+
 Lucide, Tabler Icons, Phosphor Icons, Heroicons, Bootstrap Icons, Remix Icon, Fluent System Icons, Carbon Icons, Iconoir, Material Symbols, MDI, Ionicons and Octicons are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
 
 Run `pnpm --filter svghub test` for the desktop query and React behavior tests. The pinned Rust plugins support the repository's current Rust 1.89 toolchain.
@@ -66,3 +68,5 @@ Carbon Icons use the Apache 2.0 license included in `resources/licenses/carbon-i
 MDI 7.4.47 excludes icons tagged `Brand / Logo`, which the upstream license documentation excludes from its general icon license. The bundled license notice and Apache 2.0 text are in `resources/licenses/mdi-LICENSE`.
 
 Ionicons SVGs and MIT license are copied from the pinned `ionicons` package. Its Stencil dependency is excluded by the workspace override; the app uses only SVG files.
+
+Solar Icons SVGs are copied from the pinned `@solar-icons/static` package. Their CC BY 4.0 attribution to 480 Design is shown in the third-party library list, and the upstream attribution notice is bundled with the library assets.

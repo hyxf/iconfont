@@ -199,6 +199,11 @@ export default function App() {
             element={<IconSourceView key="octicons" source={iconSources.octicons} />}
           />
 
+          <Route
+            path="libraries/solar"
+            element={<IconSourceView key="solar" source={iconSources.solar} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

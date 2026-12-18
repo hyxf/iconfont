@@ -365,6 +365,9 @@ export default function SettingsView() {
                     >
                       {library.name}
                     </button>
+                    {library.attribution && (
+                      <p className="mt-1 text-xs text-ink-muted">{library.attribution}</p>
+                    )}
                   </dt>
                   <dd className="text-sm text-ink-muted">{library.version || '未知版本'}</dd>
                 </div>

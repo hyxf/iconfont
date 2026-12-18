@@ -101,6 +101,7 @@ for (const [libraryId, definition] of Object.entries(definitions)) {
     id: libraryId,
     name: definition.name,
     repository: definition.repository,
+    attribution: definition.attribution,
     version,
     defaultStyle: definition.defaultStyle,
     license: definition.license,

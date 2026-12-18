@@ -331,6 +331,7 @@ test('All count stays visible on icon and group tabs', async () => {
     iconSources.mdi,
     iconSources.ionicons,
     iconSources.octicons,
+    iconSources.solar,
   ]
   const originals = sources.map(source => source.listIcons)
   try {
@@ -349,11 +350,11 @@ test('All count stays visible on icon and group tabs', async () => {
     const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
     const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
     await waitFor(() =>
-      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 105)
+      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 120)
     )
     assert.deepEqual(
       view.result.current.state.tabs.map(tab => tab.key),
-      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent', 'carbon', 'iconoir', 'material', 'mdi', 'ionicons', 'octicons']
+      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent', 'carbon', 'iconoir', 'material', 'mdi', 'ionicons', 'octicons', 'solar']
     )
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'lucide')?.count, 2)
     await act(async () => view.result.current.actions.updateTab('tabler'))
@@ -363,7 +364,7 @@ test('All count stays visible on icon and group tabs', async () => {
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'svgs')?.count, 1)
     await act(async () => view.result.current.actions.updateTab('groups'))
     await waitFor(() => assert.equal(view.result.current.state.loading, false))
-    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 105)
+    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 120)
   } finally {
     sources.forEach((source, index) => {
       source.listIcons = originals[index]
@@ -388,6 +389,7 @@ test('library favorite tabs search and remove favorites in the selected library'
     iconSources.mdi,
     iconSources.ionicons,
     iconSources.octicons,
+    iconSources.solar,
   ]
   const originals = sources.map(source => ({
     listIcons: source.listIcons,
@@ -454,6 +456,7 @@ test('a group query failure does not hide third-party favorites', async () => {
     iconSources.mdi,
     iconSources.ionicons,
     iconSources.octicons,
+    iconSources.solar,
   ]
   const originals = sources.map(source => source.listIcons)
   let groupFails = false

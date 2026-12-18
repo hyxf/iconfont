@@ -423,5 +423,53 @@
         "filenameSuffix": "-96"
       }
     ]
+  },
+  "solar": {
+    "packageName": "@solar-icons/static",
+    "packageEntry": "package.json",
+    "name": "Solar Icons",
+    "repository": "https://github.com/saoudi-h/solar-icons",
+    "attribution": "图标 by 480 Design（CC BY 4.0）",
+    "defaultStyle": "linear",
+    "license": "CC BY 4.0",
+    "licenseFile": "LICENSE-THIRD-PARTY",
+    "styles": [
+      {
+        "id": "linear",
+        "label": "Linear",
+        "sourceDirectory": "dist/icons/linear",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "broken",
+        "label": "Broken",
+        "sourceDirectory": "dist/icons/broken",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "outline",
+        "label": "Outline",
+        "sourceDirectory": "dist/icons/outline",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "bold",
+        "label": "Bold",
+        "sourceDirectory": "dist/icons/bold",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "line-duotone",
+        "label": "Line Duotone",
+        "sourceDirectory": "dist/icons/line-duotone",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "bold-duotone",
+        "label": "Bold Duotone",
+        "sourceDirectory": "dist/icons/bold-duotone",
+        "filenameSuffix": ""
+      }
+    ]
   }
 }

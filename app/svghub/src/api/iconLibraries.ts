@@ -13,6 +13,7 @@ export interface IconLibraryCatalogItem {
   id: IconLibraryId
   name: string
   repository: string
+  attribution?: string
   version: string
   defaultStyle: string
   license: string

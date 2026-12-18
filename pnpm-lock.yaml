@@ -346,6 +346,9 @@ importers:
       '@primer/octicons':
         specifier: 19.34.0
         version: 19.34.0
+      '@solar-icons/static':
+        specifier: 2.8.0
+        version: 2.8.0
       '@tabler/icons':
         specifier: ^3.44.0
         version: 3.55.0
@@ -1406,6 +1409,10 @@ packages:
   '@secretlint/types@10.2.2':
     resolution: {integrity: sha512-Nqc90v4lWCXyakD6xNyNACBJNJ0tNCwj2WNk/7ivyacYHxiITVgmLUFXTBOeCdy79iz6HtN9Y31uw/jbLrdOAg==}
     engines: {node: '>=20.0.0'}
+
+  '@solar-icons/static@2.8.0':
+    resolution: {integrity: sha512-jb+ZIKPiD0JzEqKYj3y/0E04dLQ6USDEa/g1D2Y7m4rYoR3tRntRf9NHMinIDl188i+dGNK3mIZC8RVZbdajGQ==}
+    engines: {node: '>=16'}
 
   '@tabler/icons@3.55.0':
     resolution: {integrity: sha512-ngGMQcduaI9os/6YY7tcWaJamGBNSwZXdpPtfuqw+zV42//tb1JFMZNqJoFeXnLQU9EwHqX9UfR9vxUodNKZkg==}
@@ -4302,6 +4309,8 @@ snapshots:
       istextorbinary: 9.5.0
 
   '@secretlint/types@10.2.2': {}
+
+  '@solar-icons/static@2.8.0': {}
 
   '@tabler/icons@3.55.0': {}
 
