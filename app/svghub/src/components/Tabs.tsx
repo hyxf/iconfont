@@ -12,7 +12,7 @@ interface Props<T extends string> {
 
 export default function Tabs<T extends string>({ activeTab, tabs, onChange }: Props<T>) {
   return (
-    <div className="no-scrollbar mb-2 flex w-fit max-w-full gap-6 overflow-x-auto overflow-y-hidden border-b border-line sm:mb-2.5 sm:gap-8">
+    <div className="no-scrollbar mb-2 flex w-full min-w-0 gap-6 overflow-x-auto overflow-y-hidden border-b border-line pr-3 sm:mb-2.5 sm:gap-8">
       {tabs.map(tab => (
         <button
           key={tab.key}
