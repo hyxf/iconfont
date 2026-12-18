@@ -154,6 +154,11 @@ export default function App() {
             element={<IconSourceView key="heroicons" source={iconSources.heroicons} />}
           />
 
+          <Route
+            path="libraries/bootstrap"
+            element={<IconSourceView key="bootstrap" source={iconSources.bootstrap} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>

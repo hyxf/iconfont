@@ -108,5 +108,19 @@
         "filenameSuffix": ""
       }
     ]
+  },
+  "bootstrap": {
+    "packageName": "bootstrap-icons",
+    "name": "Bootstrap Icons",
+    "defaultStyle": "default",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "default",
+        "label": "Default",
+        "sourceDirectory": "icons",
+        "filenameSuffix": ""
+      }
+    ]
   }
 }

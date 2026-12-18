@@ -49,7 +49,7 @@ The official `@modelcontextprotocol/conformance` server scenarios `server-initia
 
 ## Built-in icon libraries
 
-Lucide, Tabler Icons, Phosphor Icons and Heroicons are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
+Lucide, Tabler Icons, Phosphor Icons, Heroicons and Bootstrap Icons are bundled for offline browsing. Their SVG files and license texts are copied from the pinned npm packages by `scripts/prepare-icon-libraries.mjs` before development and production builds. Each library's favorites are stored separately in the app's `settings.json`; SVG Hub collection and icon favorites remain in `icon.db`.
 
 Run `pnpm --filter svghub test` for the desktop query and React behavior tests. The pinned Rust plugins support the repository's current Rust 1.89 toolchain.
 
