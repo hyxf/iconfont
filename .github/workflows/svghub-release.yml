@@ -13,8 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    name: Build ${{ matrix.arch }} DMG
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Apple Silicon
+            target: aarch64-apple-darwin
+          - arch: Intel
+            target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v7
 
@@ -47,13 +56,56 @@ jobs:
         run: pnpm install --frozen-lockfile --filter svghub...
 
       - name: Install Rust targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+        run: rustup target add "${{ matrix.target }}"
 
-      - name: Build Apple Silicon DMG
-        run: pnpm --filter svghub tauri build --target aarch64-apple-darwin --bundles dmg
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/svghub/src-tauri -> target
+          shared-key: svghub-${{ matrix.target }}-release-v1
+          cache-on-failure: true
 
-      - name: Build Intel DMG
-        run: pnpm --filter svghub tauri build --target x86_64-apple-darwin --bundles dmg
+      - name: Build DMG
+        env:
+          TAURI_TARGET: ${{ matrix.target }}
+        run: |
+          for attempt in 1 2 3; do
+            log_file="$RUNNER_TEMP/tauri-build-${TAURI_TARGET}-${attempt}.log"
+            set +e
+            pnpm --filter svghub tauri build --target "$TAURI_TARGET" --bundles dmg 2>&1 | tee "$log_file"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Fq 'hdiutil: create failed - Resource busy' "$log_file" || [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            echo "Transient hdiutil busy error; retrying DMG build (attempt $((attempt + 1))/3)."
+            sleep "$((attempt * 5))"
+          done
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: svghub-dmg-${{ matrix.arch }}
+          path: app/svghub/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download DMG artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: svghub-dmg-*
+          path: release-assets
+          merge-multiple: true
 
       - name: Publish release
         env:
@@ -61,13 +113,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           shopt -s nullglob
-          arm_assets=(app/svghub/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg)
-          intel_assets=(app/svghub/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg)
-          if [ "${#arm_assets[@]}" -ne 1 ] || [ "${#intel_assets[@]}" -ne 1 ]; then
-            echo "Expected one DMG per architecture, found ${#arm_assets[@]} Apple Silicon and ${#intel_assets[@]} Intel" >&2
+          assets=(release-assets/*.dmg)
+          if [ "${#assets[@]}" -ne 2 ]; then
+            echo "Expected two DMG artifacts, found ${#assets[@]}" >&2
             exit 1
           fi
-          assets=("${arm_assets[0]}" "${intel_assets[0]}")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber
           else
