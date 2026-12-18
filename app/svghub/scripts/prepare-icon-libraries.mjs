@@ -10,9 +10,11 @@ const definitions = JSON.parse(
 )
 const outputRoot = path.join(appRoot, 'public/icon-libraries')
 
-async function findPackageRoot(packageName) {
+async function findPackageRoot(packageName, packageEntry) {
   let entry
-  try {
+  if (packageEntry) {
+    entry = require.resolve(`${packageName}/${packageEntry}`)
+  } else try {
     entry = require.resolve(packageName)
   } catch (error) {
     if (error.code !== 'MODULE_NOT_FOUND') throw error
@@ -79,7 +81,7 @@ await fs.mkdir(outputRoot, { recursive: true })
 
 const catalog = []
 for (const [libraryId, definition] of Object.entries(definitions)) {
-  const sourceRoot = await findPackageRoot(definition.packageName)
+  const sourceRoot = await findPackageRoot(definition.packageName, definition.packageEntry)
   const manifest = JSON.parse(await fs.readFile(path.join(sourceRoot, 'package.json'), 'utf8'))
   const styles = []
   for (const style of definition.styles) {

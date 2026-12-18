@@ -370,6 +370,9 @@ importers:
       heroicons:
         specifier: 2.2.0
         version: 2.2.0
+      iconoir:
+        specifier: 7.12.2
+        version: 7.12.2
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
@@ -2497,6 +2500,9 @@ packages:
   https-proxy-agent@7.0.6:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
+
+  iconoir@7.12.2:
+    resolution: {integrity: sha512-epJjWmNUn0zddyShKgYPlE8m8cqwNLR5Zr2UmIHV1iZJr7uYGHDi/7dM4brOjLBXRP8lx0Q8N1gcWadizQgEMQ==}
 
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
@@ -5491,6 +5497,8 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
+
+  iconoir@7.12.2: {}
 
   iconv-lite@0.6.3:
     dependencies:

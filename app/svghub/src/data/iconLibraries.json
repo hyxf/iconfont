@@ -246,5 +246,26 @@
         "normalizeCarbon": true
       }
     ]
+  },
+  "iconoir": {
+    "packageName": "iconoir",
+    "packageEntry": "icons/regular/iconoir.svg",
+    "name": "Iconoir",
+    "defaultStyle": "regular",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "regular",
+        "label": "Regular",
+        "sourceDirectory": "icons/regular",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "solid",
+        "label": "Solid",
+        "sourceDirectory": "icons/solid",
+        "filenameSuffix": ""
+      }
+    ]
   }
 }

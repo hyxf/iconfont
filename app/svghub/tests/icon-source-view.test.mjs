@@ -326,6 +326,7 @@ test('All count stays visible on icon and group tabs', async () => {
     iconSources.remix,
     iconSources.fluent,
     iconSources.carbon,
+    iconSources.iconoir,
   ]
   const originals = sources.map(source => source.listIcons)
   try {
@@ -344,11 +345,11 @@ test('All count stays visible on icon and group tabs', async () => {
     const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
     const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
     await waitFor(() =>
-      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 45)
+      assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 55)
     )
     assert.deepEqual(
       view.result.current.state.tabs.map(tab => tab.key),
-      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent', 'carbon']
+      ['all', 'svgs', 'groups', 'lucide', 'tabler', 'phosphor', 'heroicons', 'bootstrap', 'remix', 'fluent', 'carbon', 'iconoir']
     )
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'lucide')?.count, 2)
     await act(async () => view.result.current.actions.updateTab('tabler'))
@@ -358,7 +359,7 @@ test('All count stays visible on icon and group tabs', async () => {
     assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'svgs')?.count, 1)
     await act(async () => view.result.current.actions.updateTab('groups'))
     await waitFor(() => assert.equal(view.result.current.state.loading, false))
-    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 45)
+    assert.equal(view.result.current.state.tabs.find(tab => tab.key === 'all')?.count, 55)
   } finally {
     sources.forEach((source, index) => {
       source.listIcons = originals[index]
@@ -378,6 +379,7 @@ test('library favorite tabs search and remove favorites in the selected library'
     iconSources.remix,
     iconSources.fluent,
     iconSources.carbon,
+    iconSources.iconoir,
   ]
   const originals = sources.map(source => ({
     listIcons: source.listIcons,
@@ -386,23 +388,23 @@ test('library favorite tabs search and remove favorites in the selected library'
   let saved = true
   const queries = []
   const icon = {
-    id: 'carbon:32:heart',
+    id: 'iconoir:regular:heart',
     name: 'heart',
     favorited: true,
-    sourceLabel: 'Carbon Icons',
+    sourceLabel: 'Iconoir',
     readPreview: async () => '',
     readOriginal: async () => '',
   }
   try {
     for (const source of sources) source.listIcons = async () => ({ items: [], total: 0 })
-    iconSources.carbon.listIcons = async options => {
+    iconSources.iconoir.listIcons = async options => {
       queries.push(options)
       return {
         items: saved && 'heart'.includes(options.query) ? [icon] : [],
         total: saved && 'heart'.includes(options.query) ? 1 : 0,
       }
     }
-    iconSources.carbon.setFavorite = async (_icon, favorite) => {
+    iconSources.iconoir.setFavorite = async (_icon, favorite) => {
       saved = favorite
     }
     const source = {
@@ -412,7 +414,7 @@ test('library favorite tabs search and remove favorites in the selected library'
     const wrapper = ({ children }) => React.createElement(MemoryRouter, null, children)
     const view = renderHook(() => useIconSourceViewModel(source), { wrapper })
     await waitFor(() => assert.equal(view.result.current.state.loading, false))
-    await act(async () => view.result.current.actions.updateTab('carbon'))
+    await act(async () => view.result.current.actions.updateTab('iconoir'))
     await waitFor(() => assert.equal(view.result.current.state.icons[0]?.id, icon.id))
     await act(async () => view.result.current.actions.updateQuery('heart'))
     await waitFor(() =>
@@ -439,6 +441,7 @@ test('a group query failure does not hide third-party favorites', async () => {
     iconSources.remix,
     iconSources.fluent,
     iconSources.carbon,
+    iconSources.iconoir,
   ]
   const originals = sources.map(source => source.listIcons)
   let groupFails = false
