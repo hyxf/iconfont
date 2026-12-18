@@ -97,9 +97,9 @@ export default function SvgCard({
               : 'border-t border-line-subtle px-2 pt-1.5 pb-1.5'
           }
         >
-          <div className={list ? 'min-w-0 flex-1' : ''}>
+          <div className={list ? 'min-w-0 flex-1 space-y-1' : ''}>
             <span
-              className={`block truncate text-xs font-medium leading-4 text-ink-secondary ${list ? 'text-left' : 'text-center'}`}
+              className={`block truncate text-sm leading-5 font-medium text-ink-secondary ${list ? 'text-left' : 'text-center'}`}
               title={svg.name}
             >
               <HighlightedText text={svg.name.replace(/\.svg$/i, '')} query={searchQuery} />
