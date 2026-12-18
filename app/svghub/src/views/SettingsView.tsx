@@ -243,27 +243,6 @@ export default function SettingsView() {
           </div>
           <div className="flex items-center justify-between gap-6 px-5 py-4">
             <div>
-              <h2 className="text-sm font-medium text-ink">开机启动</h2>
-              <p className="mt-1 text-xs text-ink-muted">登录系统后自动启动 SVG Hub</p>
-            </div>
-            <AutostartToggle showText={false} />
-          </div>
-          <div className="flex items-center justify-between gap-6 px-5 py-4">
-            <div>
-              <h2 className="text-sm font-medium text-ink">开发者工具</h2>
-              <p className="mt-1 text-xs text-ink-muted">打开或关闭当前窗口的页面检查器</p>
-            </div>
-            <input
-              type="checkbox"
-              checked={devtoolsEnabled}
-              onChange={event => void updateDevtools(event.target.checked)}
-              disabled={savingDevtools}
-              aria-label="开发者工具"
-              className="h-4 w-4 accent-accent"
-            />
-          </div>
-          <div className="flex items-center justify-between gap-6 px-5 py-4">
-            <div>
               <h2 className="text-sm font-medium text-ink">图标展示方式</h2>
               <p className="mt-1 text-xs text-ink-muted">选择图标的展示布局</p>
             </div>
@@ -334,6 +313,27 @@ export default function SettingsView() {
               onChange={event => void updateMcpTabVisibility(event.target.checked)}
               disabled={savingMcpVisibility}
               aria-label="显示 MCP 选项卡"
+              className="h-4 w-4 accent-accent"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">开机启动</h2>
+              <p className="mt-1 text-xs text-ink-muted">登录系统后自动启动 SVG Hub</p>
+            </div>
+            <AutostartToggle showText={false} />
+          </div>
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-medium text-ink">开发者工具</h2>
+              <p className="mt-1 text-xs text-ink-muted">打开或关闭当前窗口的页面检查器</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={devtoolsEnabled}
+              onChange={event => void updateDevtools(event.target.checked)}
+              disabled={savingDevtools}
+              aria-label="开发者工具"
               className="h-4 w-4 accent-accent"
             />
           </div>
