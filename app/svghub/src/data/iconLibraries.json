@@ -76,5 +76,37 @@
         "filenameSuffix": "-duotone"
       }
     ]
+  },
+  "heroicons": {
+    "packageName": "heroicons",
+    "name": "Heroicons",
+    "defaultStyle": "outline",
+    "license": "MIT",
+    "styles": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "sourceDirectory": "24/outline",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "solid",
+        "label": "Solid",
+        "sourceDirectory": "24/solid",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "mini",
+        "label": "Mini",
+        "sourceDirectory": "20/solid",
+        "filenameSuffix": ""
+      },
+      {
+        "id": "micro",
+        "label": "Micro",
+        "sourceDirectory": "16/solid",
+        "filenameSuffix": ""
+      }
+    ]
   }
 }

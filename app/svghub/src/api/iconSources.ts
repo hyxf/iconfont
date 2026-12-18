@@ -105,6 +105,7 @@ export const iconSources = {
   lucide: librarySource('lucide'),
   tabler: librarySource('tabler'),
   phosphor: librarySource('phosphor'),
+  heroicons: librarySource('heroicons'),
 } satisfies Record<string, IconSource>
 
 /** Lists icons from multiple sources using one shared page boundary. */
@@ -147,6 +148,7 @@ export function listAllFavoriteIcons(
     iconSources.lucide,
     iconSources.tabler,
     iconSources.phosphor,
+    iconSources.heroicons,
   ]
 ) {
   return listCombinedIcons({ ...options, favoritesOnly: true }, sources)
@@ -159,6 +161,7 @@ export async function listCatalogIcons(
     iconSources.lucide,
     iconSources.tabler,
     iconSources.phosphor,
+    iconSources.heroicons,
   ]
 ): Promise<{
   items: IconItem[]
@@ -261,7 +264,7 @@ export const catalogSource: IconSource = {
 
 export function favoriteIconSource(icon: IconItem): IconSource {
   const prefix = icon.id.split(':', 1)[0]
-  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor'
+  return prefix === 'lucide' || prefix === 'tabler' || prefix === 'phosphor' || prefix === 'heroicons'
     ? iconSources[prefix]
     : iconSources.favorites
 }

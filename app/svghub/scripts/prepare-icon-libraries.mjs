@@ -11,7 +11,14 @@ const definitions = JSON.parse(
 const outputRoot = path.join(appRoot, 'public/icon-libraries')
 
 async function findPackageRoot(packageName) {
-  let current = path.dirname(require.resolve(packageName))
+  let entry
+  try {
+    entry = require.resolve(packageName)
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error
+    entry = require.resolve(`${packageName}/package.json`)
+  }
+  let current = path.dirname(entry)
   while (true) {
     const manifestPath = path.join(current, 'package.json')
     try {

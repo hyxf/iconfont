@@ -149,6 +149,11 @@ export default function App() {
             element={<IconSourceView key="phosphor" source={iconSources.phosphor} />}
           />
 
+          <Route
+            path="libraries/heroicons"
+            element={<IconSourceView key="heroicons" source={iconSources.heroicons} />}
+          />
+
           {/* 兜底跳转 */}
           <Route path="*" element={<Navigate to="/catalog" replace />} />
         </Route>
