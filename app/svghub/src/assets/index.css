@@ -90,6 +90,22 @@ body,
   background-color: #fff;
 }
 
+.svg-card-list-actions {
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.svg-card-list:hover .svg-card-list-actions,
+.svg-card-list:focus-within .svg-card-list-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .svg-card-list-actions {
+    opacity: 1;
+  }
+}
+
 .svg-artboard::before {
   position: absolute;
   z-index: 1;

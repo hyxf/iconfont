@@ -43,7 +43,7 @@ export default function SvgCard({
       <article
         className={
           list
-            ? 'group/card relative flex min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-line bg-surface px-3 py-3'
+            ? 'svg-card-list group/card relative flex min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-line bg-surface px-3 py-3'
             : 'svg-card group/card relative'
         }
       >
@@ -116,7 +116,7 @@ export default function SvgCard({
           <div
             className={
               list
-                ? 'flex h-6 shrink-0 items-center gap-1'
+                ? 'svg-card-list-actions flex h-6 shrink-0 items-center gap-1'
                 : 'mt-1 flex h-6 items-center justify-center gap-1'
             }
           >
